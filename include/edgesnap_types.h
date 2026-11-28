@@ -157,20 +157,28 @@
  *       issue 2). A seam between two windows of a group keeps the
  *       group's gap, as the header has said since 2.20, and where the
  *       gap is wider than the thickness asked for, its strip is the
- *       gap. The divider
- *       calls of 2.2 and 2.3 look at the front screen only, take in a
- *       group's windows placed without a registry slot, never report or
- *       move a seam of a group locked for the caller, and MoveDividerAt
- *       follows the seam QueryDividerAt last reported to the same task,
- *       or the one it last moved. A snapped window dragged by its title
- *       bar and let go outside every zone gets its size from before the
- *       snap back, under the pointer; ES_OPT_DragRestore (default TRUE)
- *       turns it off. No vector.
+ *       gap. The divider calls of 2.2 and 2.3 look at the front screen
+ *       only, take in a group's windows placed without a registry slot,
+ *       never report or move a seam of a group locked for the caller,
+ *       and MoveDividerAt follows the seam QueryDividerAt last reported
+ *       to the same task, or the one it last moved. A snapped window
+ *       dragged by its title bar and let go outside every zone gets its
+ *       size from before the snap back, under the pointer;
+ *       ES_OPT_DragRestore (default TRUE) turns it off. No vector.
  *       On the classic systems 2.24 was their own: the other systems'
  *       2.23, with the classic choices kept (no push, a glide whatever
  *       the size, the glide off as the settings come).
- *   2.25 - the fixes from the review of 2.24 (edgesnap.h says, call by
- *       call, what each one now refuses or clamps). No vector.
+ *   2.25 - the fixes from the review of 2.24. Coordinates outside the
+ *       signed 16 bits Intuition keeps are refused or clamped:
+ *       QueryDividerAt reports no seam, MoveDivider and MoveDividerAt
+ *       clamp the position, PlaceWindow answers BAD_ARGS and
+ *       PlaceWindowsA does so per entry. A STALE answer to
+ *       MoveDividerAt keeps the task's record, marked gone, so the
+ *       calls that follow it answer STALE too. A drag that restores the
+ *       old size is judged by the pointer's travel, and is recognised
+ *       from the window following the pointer as well as from a press
+ *       on the bar. A window that joins a group before its placement
+ *       has landed gets the transit interval. No vector changes.
  *       On the classic systems 2.25 was their own: the push came back
  *       where windows may not leave the screen, always before AmigaOS
  *       3.2 and from 3.2 while its setting for that is off, judging the
@@ -179,12 +187,17 @@
  *   2.26 - the classic systems only: the other systems' 2.25, with the
  *       classic choices and the classic 2.25 kept. The number moves so
  *       that it stays above both.
- *   2.26 - elsewhere: ES_OPT_PushPx sets the push against an edge, or
- *       turns it off. No vector.
- *   2.27 - elsewhere: an exclusion belongs to the window, by its
- *       serial, and a window opened where a closed one was no longer
- *       inherits it or its serial once the engine has seen the close.
- *       No vector.
+ *   2.26 - elsewhere: the push against an edge is a setting:
+ *       ES_OPT_PushPx, 0 to 200, 24 as before; 0 turns it off, and a
+ *       window then snaps only when the pointer reaches the edge
+ *       (GitHub issue 3). An older library ignores the tag and keeps
+ *       24. No vector changes.
+ *   2.27 - elsewhere: exclusions belong to the window, by the
+ *       identity of 2.6, and the engine retires the identity of every
+ *       window that is gone with each input it is fed, so a window
+ *       opened at a closed one's address no longer inherits its
+ *       exclusion, group or seam token. A window opened in its place
+ *       with nothing in between still can. No vector changes.
  *   2.28 - the classic systems only: the other systems' 2.27, with the
  *       classic choices kept. ES_OPT_PushPx is the distance of the push
  *       where windows may not leave the screen, 24 as it comes, and 0
@@ -229,17 +242,9 @@
 
 /*
  * Every public entry point returns ES_OK or one negative ES_ERR_* code.
- * The distinctions matter and are part of the contract:
- *
- *   UNSUPPORTED - the capability does not exist here (system/screen);
- *                 asking again will not help until the environment changes.
- *   REJECTED    - the capability exists but policy refuses this window
- *                 (excluded, unsnappable, backdrop/borderless...).
- *   STALE       - the referenced window no longer exists. Never fatal:
- *                 callers must expect windows to vanish at any moment.
- *   NOT_SNAPPED - no snap state is recorded for this window.
- *   CHANGED     - recorded state was dropped because the window's geometry
- *                 was changed independently (by the app or the user).
+ * The distinctions matter and are part of the contract; what each code
+ * means is in the --background-- autodoc of edgesnap.library, which
+ * include/edgesnap.h holds (docs/autodocs/edgesnap.doc).
  */
 #define ES_OK                0
 #define ES_ERR_UNSUPPORTED  (-1)

@@ -33,6 +33,10 @@ icon instead, and Wanderer starts it at every boot: a Run line in
 S:User-Startup would open a console window for it there and keep it
 open. S:User-Startup is not touched.
 
+On MorphOS @{b}C:EdgeSnap.info@{ub} goes beside the commodity: Expose,
+the Amiga-Tab row of running programs, shows each one with the icon
+of its file, and without it EdgeSnap would get the default tool icon.
+
 On AROS for the Raspberry Pi and on 32-bit AROS there is no Installer
 to go through: Install does the work itself, as it does on any AROS
 whose own Installer cannot copy files. One requester says what goes where and
@@ -224,12 +228,12 @@ its port, and works without it. From a Shell a script runs with
 """),
 
     # for programmers
-    ("""EdgeSnap is 0.54: a beta, complete in what it does and tested on real
+    ("""EdgeSnap is 0.55: a beta, complete in what it does and tested on real
 MorphOS hardware, on a Raspberry Pi 400 with AROS, and on AmigaOS 4,
 MorphOS, AROS x86_64 and AROS i386 under emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a
 """,
-     """EdgeSnap is 0.54: a beta, complete in what it does and tested on
+     """EdgeSnap is 0.55: a beta, complete in what it does and tested on
 AmigaOS 3.2, on real hardware and under emulation, and on 3.1 under
 emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a

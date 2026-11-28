@@ -1363,6 +1363,30 @@ to 547 pixels, in QEMU with piAROS from 768 to 619, on AmigaOS 4 from
 page. MUI remembers a window's size by its id, so a MorphOS window
 opened before at the old size keeps it until it is made smaller.
 
+**0.55, the icon Expose shows and the short screen (2026-11-28).** A
+MorphOS user saw EdgeSnap in Expose (Amiga-Tab) with the default tool
+icon. Expose 1.13 lists every running program, each with the icon of
+its own file, and keeps what it learnt in `ENV:sys/ExposeDB.json`
+(EdgeSnap is `APP:EdgeSnap` there; a MUI program goes by its base name). The
+preferences, MUI and without `MUIA_Application_DiskObject`, showed
+their icon all the same, from `SYS:Prefs/EdgeSnap.info`; the
+commodity in `C:` had none beside it. With `mos/EdgeSnap.info` copied
+to `C:EdgeSnap.info` by hand Expose showed it at once, nothing
+restarted, and the installer now copies it on MorphOS as on AROS.
+Started from the Shell the commodity reads no tooltypes, so the icon
+changes nothing else. The preferences hand MUI their own icon too, for
+iconification, found under the name they were started by.
+
+On a screen under 720 lines the MUI window (547 to 630 pixels) cannot
+fit, and there every page sits in a Scrollgroup and the window asks
+for 90% of the screen's height, without its id on MorphOS, since a
+size remembered on a taller screen won over that. On AmigaOS 4 the
+same through `virtual.gadget` gave a window of 272x177 until it was
+sized from `LayoutLimits()`, and then a click on a tab no longer
+changed the page, handed to `page.gadget` directly or inside a layout;
+the ReAction window stays as it was, 569 pixels, which an 800x600
+screen still holds.
+
 ### 2.5 - what a tiling client asked for first
 
 The first client beyond the commodity announced itself on 2026-09-04: a
@@ -1559,6 +1583,30 @@ and a worked example. A second real client is still needed: the ARexx
 port of 0.5 belongs to the commodity, and `esnaptest` is a test tool.
 The tiling window manager announced in issue #2 would be the first
 program outside this repository to use the library.
+
+*The autodocs are in (2026-11-27). Every function has an autodoc
+block in `include/edgesnap.h`, the one place its contract was already
+written, and four topics hold what is common to several: the rules
+for every call (`--background--`), frontends, dividers and divider
+tokens. `scripts/make-autodoc.py` lays them out as
+`docs/autodocs/edgesnap.doc`, with each SYNOPSIS built from the `.fd`
+and the prototype, so the registers in the document are the ones in
+the jump table. `make -f Makefile.host test` fails when a function has
+no block, when the AROS and MorphOS `.fd` disagree, or when the `.doc`
+is behind the header.*
+
+*The worked example and the archive followed (2026-11-28).
+`examples/sidebyside.c` is a small layout client, one source for the
+three systems: two windows of its own side by side as a group with a
+gap, the seam moved by its token with the cursor keys, the layout done
+again when a window was moved by hand. On MorphOS 3.21 it did all of
+that and exited clean. `scripts/make-sdk.sh` packs
+`EdgeSnap-SDK-<library version>.lha`: the headers, the per-system
+interface, inline and proto headers, the `.fd`, the autodoc, and the
+example with a build for each system. Before packing it builds the
+example against the archive's own headers for MorphOS and AmigaOS 4,
+so a header left out stops it. What 1.0 still needs is the second
+real client outside this repository.*
 
 Only then the maintainers, with three options open rather than one:
 ship the package as an official commodity, take the portable core into
