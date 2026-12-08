@@ -210,6 +210,15 @@
  *       resized or glides, because a DOpus lister on AmiKit came back
  *       from there with noise where it had been off the screen. No
  *       vector.
+ *   2.28 - elsewhere: a window of a notification server (MagicBeacon
+ *       on MorphOS, Ringhio on AmigaOS 4) is never a dock: a
+ *       notification in a corner of the top edge had the shape of a
+ *       short dock, and while it was on screen the usable area lost a
+ *       band as deep as the notification. No vector changes.
+ *   2.30 - the classic systems only: the other systems' 2.28, with the
+ *       classic choices and the classic 2.29 kept. Neither notification
+ *       server runs on a classic system, so nothing changes there; the
+ *       number moves so that it stays above both. No vector changes.
  */
 #define ES_API_VERSION       2
 /* A client that uses a vector appended after 2.2 must check that the

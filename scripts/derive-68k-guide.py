@@ -28,6 +28,15 @@ PAIRS = [
   @{b}SYS:Prefs/EdgeSnap@{ub}      the settings window
   the manual, where you say
 
+On AmigaOS 4 the commodity goes to
+@{b}SYS:Utilities/Commodities/EdgeSnap@{ub} with its icon, beside the
+system's own commodities, and the installer asks how it starts: with
+the line in S:User-Startup, or from Workbench's start list, which
+SYS:Prefs/WBStartup edits (AmigaOS 4 has no WBStartup drawer). For
+the start list the installer opens that editor at the end, and you
+drag the EdgeSnap icon into it. A copy left in C: by an older version
+is removed.
+
 On AROS the commodity goes to @{b}SYS:WBStartup/EdgeSnap@{ub} with its
 icon instead, and Wanderer starts it at every boot: a Run line in
 S:User-Startup would open a console window for it there and keep it
@@ -67,9 +76,11 @@ never touched.
 commented template is only offered when ENVARC:EdgeSnap.prefs does not
 exist yet, and a file already there is never touched.
 """),
-    ("""To remove it: delete the two files above and the line between
-@{b};BEGIN EdgeSnap@{ub} and @{b};END EdgeSnap@{ub} in S:User-Startup.
-On AROS delete the library and the two files in SYS:WBStartup.
+    ("""To remove it: delete the library, the commodity and its icon, and
+the lines between @{b};BEGIN EdgeSnap@{ub} and @{b};END EdgeSnap@{ub}
+in S:User-Startup; on AmigaOS 4 take it out of SYS:Prefs/WBStartup if
+it is there. On AROS delete the library and the two files in
+SYS:WBStartup.
 """,
      """To remove it: delete the library, the two files in SYS:WBStartup
 and the two in SYS:Prefs.
@@ -228,12 +239,12 @@ its port, and works without it. From a Shell a script runs with
 """),
 
     # for programmers
-    ("""EdgeSnap is 0.55: a beta, complete in what it does and tested on real
+    ("""EdgeSnap is 0.56: a beta, complete in what it does and tested on real
 MorphOS hardware, on a Raspberry Pi 400 with AROS, and on AmigaOS 4,
 MorphOS, AROS x86_64 and AROS i386 under emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a
 """,
-     """EdgeSnap is 0.55: a beta, complete in what it does and tested on
+     """EdgeSnap is 0.56: a beta, complete in what it does and tested on
 AmigaOS 3.2, on real hardware and under emulation, and on 3.1 under
 emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a

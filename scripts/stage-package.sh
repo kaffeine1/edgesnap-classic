@@ -37,11 +37,10 @@ if [ -f "$ROOT/build/os4/EdgeSnapPrefs" ]; then
     # (scripts/make-system-icons.py).
     cp "$ROOT/assets/os4/EdgeSnapPrefs.info" "$DEST/os4/EdgeSnapPrefs.info"
 fi
-# The commodity's own Workbench icon. The installer does not use it -
-# it writes a line into S:User-Startup - but the manual tells anyone
-# who prefers SYS:WBStartup to drop the program AND this icon in there,
-# and a package should carry what its documentation promises. The icon
-# holds DONOTWAIT and every setting as a commented tooltype.
+# The commodity's own Workbench icon: the installer puts the program
+# into SYS:Utilities/Commodities with it, and it is what the user drags
+# into SYS:Prefs/WBStartup to have Workbench start it. The icon holds
+# DONOTWAIT and every setting as a commented tooltype.
 cp "$ROOT/assets/os4/EdgeSnap.info" "$DEST/os4/EdgeSnap.info"
 if [ -f "$ROOT/build/morphos/EdgeSnap" ]; then
     cp "$ROOT/build/morphos/EdgeSnap"         "$DEST/mos/EdgeSnap"
@@ -125,7 +124,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.55 (beta)
+Version:      0.56 (beta)
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
 License:      MIT
 
@@ -155,25 +154,30 @@ tried it on AROS One x86.
 
 TO INSTALL: double-click the Install icon. It recognises the system,
 proposes the matching build, and puts everything where it belongs,
-including one line in S:User-Startup (on AROS the commodity goes into
-SYS:WBStartup instead), so snapping is simply there from the next boot.
+so snapping is simply there from the next boot: on MorphOS with one
+line in S:User-Startup, on AmigaOS 4 with that line or from Workbench's
+start list, as you choose (the commodity goes into
+SYS:Utilities/Commodities), on AROS from SYS:WBStartup.
 On the Raspberry Pi and on 32-bit AROS, and on any AROS whose own
 Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed, except that
 on the Raspberry Pi a new library takes over at the next boot.
 
-On MorphOS, Expose (Amiga-Tab) showed EdgeSnap with the default tool
-icon: it shows each program with the icon of its file, and the
-commodity in C: had none. The installer now puts it there. On MorphOS
-and AROS the preferences window shows EdgeSnap's icon when iconified,
-and on a screen under 720 lines (640x480, 800x600) its pages scroll
-and the window fits the screen. On AmigaOS 4 the note under "Show the
-preview frame" now follows the GUI settings while the window is open.
-Snapping works as in 0.54, and edgesnap.library stays 2.27.
+A notification on screen no longer takes room from the windows: on
+MorphOS a MagicBeacon notification in a corner of the top edge looked
+like a short dock, and a window snapped while it was there came out
+shorter. edgesnap.library 2.28 never takes the windows of the
+notification server, MagicBeacon on MorphOS and Ringhio on AmigaOS 4,
+for a dock. On AmigaOS 4 the installer puts the commodity into
+SYS:Utilities/Commodities and asks whether it starts from
+S:User-Startup or from Workbench's start list; a copy left in C: by an
+older version is removed. Snapping otherwise works as in 0.55.
 
-For programmers there is now an SDK, in an archive of its own:
-headers, autodocs, the .fd and a small example client for the three
-systems.
+Since 0.55, on MorphOS, Expose (Amiga-Tab) shows EdgeSnap with its own
+icon; on MorphOS and AROS the preferences window shows its icon when
+iconified, and on a screen under 720 lines its pages scroll. For
+programmers there is an SDK, in an archive of its own: headers,
+autodocs, the .fd and a small example client for the three systems.
 
 Since 0.54, Docks, Margins and the system's "Windows can move
 off-screen" have a page of their own in the preferences, Screen, so
