@@ -50,8 +50,16 @@ If you prefer a one-time contribution, you can [support my work on Ko-fi](https:
   Exchange.
 - A preferences window in `SYS:Prefs`. The same settings work as icon
   tooltypes, in `ENVARC:EdgeSnap.prefs` and as Shell arguments.
+- Italian, German, French and Spanish, from the Locale preferences,
+  through catalogs in `LOCALE:Catalogs`. On a screen too narrow for the
+  translated preferences window (Italian and German at 640x256 with
+  topaz 8) the window comes up in English; the commodity keeps the
+  language.
 
-`EdgeSnap.guide`, in the package, documents all of it.
+`EdgeSnap.guide`, in the package, documents all of it. For programs
+that use `edgesnap.library` there is a classic SDK on Aminet
+(`dev/misc/edgesnap-sdk.m68k-amigaos.lha`): headers, the `.fd` and
+`.sfd`, the autodoc and a small example client.
 
 ## Installing
 
@@ -81,8 +89,8 @@ turns MCP's moving off while EdgeSnap runs.
 
 ## Status
 
-The current release is **0.54** (2026-11-17), with `edgesnap.library`
-2.29. It is a beta.
+The current release is **0.6** (2026-12-13), with `edgesnap.library`
+2.30. It is a beta.
 
 Tested on AmigaOS 3.2.3 under emulation, with AGA and with a graphics
 card, and on 3.1 under emulation. Earlier versions ran on real
@@ -149,12 +157,15 @@ package as `esnaptest`) drives the whole API.
   `library/m68k/` makes it a 68k library.
 - `commodity/`: the commodity, the frame and the MCP handling.
 - `prefs/gadtools/`: the preferences window.
-- `catalogs/`: the catalog description and the Italian translation.
+- `catalogs/`: the catalog description and the translations (Italian,
+  German, French, Spanish); `scripts/catalogs-68k.py` makes the
+  catalogs with the classic code set.
 - `installer/Install`: the Installer script, shared with the other
   systems.
 - `tools/`: `esnaptest` and the test bench tools.
 - `scripts/`: `build-m68k.sh`, `make-release-68k.sh`,
-  `stage-package-68k.sh`, `derive-68k-guide.py`.
+  `stage-package-68k.sh`, `derive-68k-guide.py`, `make-sdk-68k.sh`
+  (the classic SDK), `make-logo-68k.py`.
 
 The other Makefiles, `library/os4`, `library/morphos`, `library/aros`
 and the other preferences arrive with the merges and are not part of

@@ -10,7 +10,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-VERSION="${1:-0.54}"
+VERSION="${1:-0.6}"
 
 HDR="$ROOT/include/edgesnap_version.h"
 HDR_VERSION=$(sed -n 's/^#define ES_VERSION  *"\([^"]*\)".*/\1/p' "$HDR")
@@ -84,6 +84,10 @@ EdgeSnap/EdgeSnap.guide.info
 EdgeSnap/EdgeSnap.readme
 EdgeSnap/EdgeSnap.readme.info
 EdgeSnap/EdgeSnap.prefs
+EdgeSnap/Catalogs/deutsch/edgesnap.catalog
+EdgeSnap/Catalogs/espanol/edgesnap.catalog
+EdgeSnap/Catalogs/francais/edgesnap.catalog
+EdgeSnap/Catalogs/italiano/edgesnap.catalog
 EdgeSnap/m68k/EdgeSnap
 EdgeSnap/m68k/EdgeSnap.info
 EdgeSnap/m68k/edgesnap.library

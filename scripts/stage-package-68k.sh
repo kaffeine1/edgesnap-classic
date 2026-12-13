@@ -98,7 +98,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.54 (beta)
+Version:      0.6 (beta)
 Architecture: m68k-amigaos >= 2.0.4
 
 EdgeSnap gives AmigaOS 3.1 and later the window snapping of Windows and
@@ -132,11 +132,17 @@ fine, and I would like to hear how it does. It is a beta: please write
 to me about anything that looks wrong, with the machine, the system
 version and what you did.
 
-Since 0.53: the preferences have a Screen page, with docks, margins
-and AmigaOS's "Can Move Off-screen" switch, and the snap hotkeys sit
-across their page. The window is 180 lines tall instead of 250 and
-fits a 640x200 NTSC screen with topaz 8. Under AfA OS the titles of
-the groups were missing; they show now. edgesnap.library stays 2.29.
+Since 0.54: the preferences window and the commodity speak Italian,
+German, French and Spanish when the system does, as set in the Locale
+preferences, and English otherwise; the installer puts one catalog per
+language into LOCALE:Catalogs. Where the translated window would not
+fit the screen, as Italian and German do not on 640x256 with topaz 8,
+the preferences come up in English instead, and the commodity keeps
+the language. The preferences window also shows the EdgeSnap logo
+beside its buttons. Snapping works as in 0.54; edgesnap.library is
+2.30, a number that only stays above the other systems' library.
+For programmers there is now a classic SDK, in an archive of its own:
+dev/misc/edgesnap-sdk.m68k-amigaos.lha.
 
 TO INSTALL: double-click the Install icon. It recognises the system,
 proposes the matching build, and puts everything where it belongs: the
