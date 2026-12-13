@@ -10,6 +10,7 @@
 #   EdgeSnap.guide (+icon)  the documentation, in its classic wording
 #   EdgeSnap.readme (+icon) the Aminet-style summary
 #   EdgeSnap.prefs          the commented settings template (no icon)
+#   Catalogs/               the translations, one drawer per language
 #   m68k/                   the build, picked by the installer
 #
 # The programs themselves are deliberately without icons at the top:
@@ -38,6 +39,17 @@ cp "$ROOT/build/m68k/esnaptest"         "$DEST/m68k/esnaptest"
 # tooltype: it is what Workbench starts from SYS:WBStartup.
 cp "$ROOT/assets/m68k/EdgeSnap.info"      "$DEST/m68k/EdgeSnap.info"
 cp "$ROOT/assets/m68k/EdgeSnapPrefs.info" "$DEST/m68k/EdgeSnapPrefs.info"
+
+# The translations, in the drawers the other systems' package has
+# (Catalogs/<language>/), where the installer looks for them; made with
+# the classic code set (scripts/catalogs-68k.py).
+python3 "$ROOT/scripts/catalogs-68k.py" >/dev/null
+for lang in "$ROOT"/build/catalogs-68k/*/; do
+    lang=$(basename "$lang")
+    mkdir -p "$DEST/Catalogs/$lang"
+    cp "$ROOT/build/catalogs-68k/$lang/edgesnap.catalog" \
+       "$DEST/Catalogs/$lang/edgesnap.catalog"
+done
 
 cp "$ROOT/LICENSE"                       "$DEST/LICENSE"
 cp "$ROOT/installer/Install"             "$DEST/Install"

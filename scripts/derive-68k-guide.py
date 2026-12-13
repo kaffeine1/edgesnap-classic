@@ -26,7 +26,21 @@ PAIRS = [
   @{b}ENVARC:EdgeSnap.prefs@{ub}   the settings, commented, changing nothing
   one line in @{b}S:User-Startup@{ub}   so it is simply there at every boot
   @{b}SYS:Prefs/EdgeSnap@{ub}      the settings window
+  @{b}LOCALE:Catalogs/@{ub}...      the translations
   the manual, where you say
+
+The settings window and the commodity speak Italian, German, French and
+Spanish when the system does, as chosen in the Locale preferences; any
+other language gets English. Each translation is one
+@{b}edgesnap.catalog@{ub}, in the drawer of LOCALE:Catalogs that the
+system has for that language: italian, german, french, spanish on
+AmigaOS 4 and AROS. On MorphOS they go to MOSSYS:Locale/Catalogs,
+in italiano, deutsch, fran\xe7ais, espa\xf1ol: its locale.library always
+reads there, while LOCALE: is missing on a fresh MorphOS 3.21. A
+MorphOS update may remove them, and installing EdgeSnap again puts
+them back. After an update of EdgeSnap a text that changed can stay
+in English until the next restart, because the system keeps the
+catalog it read before in memory.
 
 On AmigaOS 4 the commodity goes to
 @{b}SYS:Utilities/Commodities/EdgeSnap@{ub} with its icon, beside the
@@ -58,6 +72,7 @@ window writes one when you press Save.
                             its icon, so Workbench starts it at every boot
   @{b}ENVARC:EdgeSnap.prefs@{ub}    the settings, commented, changing nothing
   @{b}SYS:Prefs/EdgeSnap@{ub}       the settings window
+  @{b}LOCALE:Catalogs/@{ub}...       the translations
   the manual, where you say
 
 Nothing is written to S:User-Startup: the commodity starts from
@@ -65,6 +80,18 @@ SYS:WBStartup like any other, and the icon's tooltypes are read as
 Workbench starts it. It needs AmigaOS 2.04 or later; it was tested on
 3.2 and 3.1, and it runs on any 68000 or later, with or without a
 graphics card.
+
+The settings window and the commodity speak Italian, German, French and
+Spanish when the system does, as chosen in the Locale preferences; any
+other language gets English. Each translation is one
+@{b}edgesnap.catalog@{ub}, in the drawer of LOCALE:Catalogs that
+AmigaOS has for that language: italiano, deutsch, fran\xe7ais,
+espa\xf1ol. The settings window is laid out for the texts it shows:
+where a language would make it larger than the screen, as Italian and
+German do on a screen 640 pixels wide, it comes up in English instead;
+the commodity and its requesters stay in the language. After an update of EdgeSnap a text that changed can
+stay in English until the next restart, because the system keeps the
+catalog it read before in memory.
 """),
     ("""and nothing for you to type. On the Raspberry Pi the old library cannot
 be let go of yet, so a new one takes over at the next boot. Your
@@ -80,10 +107,13 @@ exist yet, and a file already there is never touched.
 the lines between @{b};BEGIN EdgeSnap@{ub} and @{b};END EdgeSnap@{ub}
 in S:User-Startup; on AmigaOS 4 take it out of SYS:Prefs/WBStartup if
 it is there. On AROS delete the library and the two files in
-SYS:WBStartup.
+SYS:WBStartup. The translations are the files called edgesnap.catalog
+in the drawers of LOCALE:Catalogs, of MOSSYS:Locale/Catalogs on
+MorphOS.
 """,
-     """To remove it: delete the library, the two files in SYS:WBStartup
-and the two in SYS:Prefs.
+     """To remove it: delete the library, the two files in SYS:WBStartup,
+the two in SYS:Prefs, and the files called edgesnap.catalog in the
+drawers of LOCALE:Catalogs.
 """),
 
     # windows that stop at the edge
@@ -239,12 +269,12 @@ its port, and works without it. From a Shell a script runs with
 """),
 
     # for programmers
-    ("""EdgeSnap is 0.56: a beta, complete in what it does and tested on real
+    ("""EdgeSnap is 0.6: a beta, complete in what it does and tested on real
 MorphOS hardware, on a Raspberry Pi 400 with AROS, and on AmigaOS 4,
 MorphOS, AROS x86_64 and AROS i386 under emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a
 """,
-     """EdgeSnap is 0.56: a beta, complete in what it does and tested on
+     """EdgeSnap is 0.6: a beta, complete in what it does and tested on
 AmigaOS 3.2, on real hardware and under emulation, and on 3.1 under
 emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a

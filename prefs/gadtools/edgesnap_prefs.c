@@ -27,6 +27,12 @@
  * off a dragged window stops at the edge and holds the pointer back.
  * It appears where the setting exists, from intuition.library 47.
  *
+ * The texts come in the user's language from edgesnap.catalog, as in
+ * the other windows (es_locale.h). The layout is measured with them, so
+ * a longer language makes a wider window; when that window would not
+ * fit the screen (German at 640x256, say), this one window is laid out
+ * and shown in English instead, which is known to fit.
+ *
  * From a Shell, and from the installer:
  *   EdgeSnapPrefs OFFSCREEN QUERY|ON|OFF [BOOTONLY]
  * asks or sets that one thing without opening the window; BOOTONLY
@@ -57,6 +63,7 @@
 #include "icontrol_offscreen.h"
 #include "edgesnap_version.h"
 #include "edgesnap.h"
+#include "es_locale.h"
 
 static const char es_version_cookie[] __attribute__((used)) =
     "$VER: EdgeSnapPrefs " ES_VERSION " (" ES_VERSION_DATE ") "
@@ -76,10 +83,10 @@ static const int es_zone_order[ES_ZONE_COUNT] = {
     ES_ZONE_MAX
 };
 static const char *const es_zone_label[ES_ZONE_COUNT] = {
-    "Left", "Right",
-    "Top left", "Top right",
-    "Bottom left", "Bottom right",
-    "Maximize"
+    ES_N("Left"), ES_N("Right"),
+    ES_N("Top left"), ES_N("Top right"),
+    ES_N("Bottom left"), ES_N("Bottom right"),
+    ES_N("Maximize")
 };
 #define ES_ZONE_COLS 2
 #define ES_ZONE_ROWS ((ES_ZONE_COUNT + ES_ZONE_COLS - 1) / ES_ZONE_COLS)
@@ -102,13 +109,13 @@ enum {
 #define ES_CLASSIC_REPO_URL "https://github.com/kaffeine1/edgesnap-classic"
 
 static struct NewMenu es_menu[] = {
-    { NM_TITLE, (STRPTR)"Project",                NULL, 0, 0, NULL },
-    { NM_ITEM,  (STRPTR)"About...",               (STRPTR)"?", 0, 0,
+    { NM_TITLE, (STRPTR)ES_N("Project"),                NULL, 0, 0, NULL },
+    { NM_ITEM,  (STRPTR)ES_N("About..."),               (STRPTR)"?", 0, 0,
                 (APTR)ES_MID_ABOUT },
-    { NM_ITEM,  (STRPTR)"Support development...", NULL, 0, 0,
+    { NM_ITEM,  (STRPTR)ES_N("Support development..."), NULL, 0, 0,
                 (APTR)ES_MID_SUPPORT },
-    { NM_ITEM,  NM_BARLABEL,                      NULL, 0, 0, NULL },
-    { NM_ITEM,  (STRPTR)"Quit",                   (STRPTR)"Q", 0, 0,
+    { NM_ITEM,  NM_BARLABEL,                            NULL, 0, 0, NULL },
+    { NM_ITEM,  (STRPTR)ES_N("Quit"),                   (STRPTR)"Q", 0, 0,
                 (APTR)ES_MID_QUIT },
     { NM_END,   NULL,                             NULL, 0, 0, NULL }
 };
@@ -152,7 +159,7 @@ struct ESPrefs {
     int off_was, off_now;          /* windows can move off-screen     */
     const ESSetting *table;
     int count;
-    char *page_name[ES_MAX_SETTINGS + 1];
+    char *page_name[ES_MAX_SETTINGS + 1];   /* as shown, for the cycle */
     int page_first[ES_MAX_SETTINGS + 1];
     int pages, page, next_page;
     int action;                   /* acted on after messages are replied */
@@ -183,6 +190,48 @@ struct Library *GadToolsBase;
 
 /* ------------------------------------------------------------ text */
 
+/* Set when the window in the user's language would not fit the
+ * screen: from then on this program speaks English. */
+static int es_english;
+
+/* A text of the catalog, in the user's language unless es_english. */
+static const char *es_t(const char *s)
+{
+    return es_english ? s : es_tr(s);
+}
+
+/* A button's text without the _ that marks its key for ReAction:
+ * GadTools buttons here take no keys. Each call its own buffer. */
+static const char *es_button_text(int which, const char *s)
+{
+    static char text[3][32];
+    char *d = text[which];
+    int n = 0;
+
+    for (; *s != '\0' && n < (int)sizeof(text[which]) - 1; s++) {
+        if (*s != '_') {
+            d[n++] = *s;
+        }
+    }
+    d[n] = '\0';
+    return d;
+}
+
+static const char *es_save_text(void)
+{
+    return es_button_text(0, es_t(ES_N("_Save")));
+}
+
+static const char *es_use_text(void)
+{
+    return es_button_text(1, es_t(ES_N("_Use")));
+}
+
+static const char *es_cancel_text(void)
+{
+    return es_button_text(2, es_t(ES_N("_Cancel")));
+}
+
 static int es_text_w(struct ESPrefs *p, const char *s)
 {
     return (int)TextLength(&p->scr->RastPort, (CONST_STRPTR)s,
@@ -195,6 +244,22 @@ static int es_same_group(const char *a, const char *b)
 }
 
 #define ES_TITLE_H (p->fh + 4)
+
+/* The three buttons share one width, the widest text's. */
+static int es_button_w(struct ESPrefs *p)
+{
+    int w = es_text_w(p, es_save_text()), t;
+
+    t = es_text_w(p, es_use_text());
+    if (t > w) {
+        w = t;
+    }
+    t = es_text_w(p, es_cancel_text());
+    if (t > w) {
+        w = t;
+    }
+    return w + 16;
+}
 
 /* ---------------------------------------------------------- sizes */
 
@@ -215,7 +280,7 @@ static int es_gadget_w(struct ESPrefs *p, const ESSetting *s)
         return p->box_w;
     case ES_SET_CHOICE:
         for (i = 0; s->choices[i] != 0; i++) {
-            int tw = es_text_w(p, s->choices[i]);
+            int tw = es_text_w(p, es_t(s->choices[i]));
 
             if (tw > w) {
                 w = tw;
@@ -243,7 +308,7 @@ static void es_zone_cells(struct ESPrefs *p, int *cell)
         cell[k] = 0;
     }
     for (k = 0; k < ES_ZONE_COUNT; k++) {
-        int w = p->box_w + ES_LGAP + es_text_w(p, es_zone_label[k]);
+        int w = p->box_w + ES_LGAP + es_text_w(p, es_t(es_zone_label[k]));
 
         if (w > cell[k % ES_ZONE_COLS]) {
             cell[k % ES_ZONE_COLS] = w;
@@ -263,7 +328,23 @@ static int es_zone_grid_w(struct ESPrefs *p)
 }
 
 static const char es_off_group[] = "AmigaOS";
-static const char es_off_label[] = "Windows can move off-screen:";
+static char es_off_label[64];      /* the label as shown, with its colon */
+
+/* The texts that are built rather than shown as they are: the page
+ * names of the cycle and AmigaOS's row. Again when es_english is set. */
+static void es_texts(struct ESPrefs *p)
+{
+    int page;
+
+    for (page = 0; page < p->pages; page++) {
+        p->page_name[page] =
+            (char *)es_t(p->table[p->page_first[page]].page);
+    }
+    strncpy(es_off_label, es_t(ES_N("Windows can move off-screen")),
+            sizeof(es_off_label) - 2);
+    es_off_label[sizeof(es_off_label) - 2] = '\0';
+    strcat(es_off_label, ":");
+}
 
 /* The widest row among the table's rows from..to of a group, and the
  * label column they share. A long checkbox label must not widen every
@@ -279,7 +360,7 @@ static int es_rows_w(struct ESPrefs *p, const struct ESGroup *g,
 
         if (s->kind != ES_SET_ZONES &&
             !(g->keys && s->kind == ES_SET_BOOL)) {
-            int lw = es_text_w(p, s->label) + es_text_w(p, ":");
+            int lw = es_text_w(p, es_t(s->label)) + es_text_w(p, ":");
 
             if (lw > *label_w) {
                 *label_w = lw;
@@ -293,7 +374,7 @@ static int es_rows_w(struct ESPrefs *p, const struct ESGroup *g,
         if (s->kind == ES_SET_ZONES) {
             rw = es_zone_grid_w(p);
         } else if (g->keys && s->kind == ES_SET_BOOL) {
-            rw = p->box_w + ES_LGAP + es_text_w(p, s->label);
+            rw = p->box_w + ES_LGAP + es_text_w(p, es_t(s->label));
         } else {
             rw = *label_w + ES_LGAP + es_gadget_w(p, s);
         }
@@ -336,7 +417,8 @@ static int es_measure(struct ESPrefs *p, int page, struct ESGroup *g, int max)
     }
     /* AmigaOS's row: a group of its own, last on the Screen page,
      * which has docks and margins since 0.54 so the window is shorter */
-    if (es_same_group(p->page_name[page], "Screen") && p->off_avail &&
+    if (es_same_group(p->table[p->page_first[page]].page, "Screen") &&
+        p->off_avail &&
         n < max) {
         g[n].name = es_off_group;
         g[n].first = g[n].last = -1;
@@ -471,7 +553,7 @@ static int es_layout(struct ESPrefs *p, int page, struct ESGroup *g,
 static void es_size(struct ESPrefs *p)
 {
     struct ESGroup g[ES_MAX_GROUPS];
-    int page, button_w = es_text_w(p, "Cancel") + 16;
+    int page, button_w = es_button_w(p);
 
     for (page = 0; page < p->pages; page++) {
         int col_w[2], height, width, cycle_w;
@@ -495,6 +577,13 @@ static void es_size(struct ESPrefs *p)
     p->inner_h = p->button_y + p->gadh + ES_PAD;
 }
 
+/* The window, borders and title bar included, fits on the screen. */
+static int es_fits(struct ESPrefs *p)
+{
+    return p->bl + p->inner_w + p->scr->WBorRight <= p->scr->Width &&
+           p->bt + p->inner_h + p->scr->WBorBottom <= p->scr->Height;
+}
+
 /* ---------------------------------------------------------- gadgets */
 
 /* GadTools keeps the pointer to a cycle's label array, so each cycle
@@ -507,7 +596,7 @@ static char **es_choices(int index, const char *const *choices)
     int n = 0;
 
     while (choices[n] != 0 && n < 7) {
-        entries[n] = (char *)choices[n];
+        entries[n] = (char *)es_t(choices[n]);
         n++;
     }
     entries[n] = 0;
@@ -551,21 +640,21 @@ static struct Gadget *es_make(struct ESPrefs *p, struct Gadget *prev,
                               int x, int y, int label_w, int keys)
 {
     struct NewGadget ng;
-    static char label[ES_MAX_SETTINGS][48];
+    static char label[ES_MAX_SETTINGS][80];
     int value = p->value[index];
     int gx = x + label_w + ES_LGAP;
     int gy = y + (p->rowh - p->gadh) / 2;
     int id = ES_ID_SETTING + index;
 
     /* the table's labels have no colon: they feed the manual too */
-    strncpy(label[index], s->label, sizeof(label[index]) - 2);
+    strncpy(label[index], es_t(s->label), sizeof(label[index]) - 2);
     label[index][sizeof(label[index]) - 2] = '\0';
     strcat(label[index], ":");
 
     switch (s->kind) {
     case ES_SET_BOOL:
         if (keys) {
-            return es_checkbox(p, prev, id, s->label, PLACETEXT_RIGHT,
+            return es_checkbox(p, prev, id, es_t(s->label), PLACETEXT_RIGHT,
                                x, y, value);
         }
         return es_checkbox(p, prev, id, label[index], PLACETEXT_LEFT,
@@ -629,7 +718,7 @@ static struct Gadget *es_make_zones(struct ESPrefs *p, struct Gadget *prev,
             cx += cell[c] + ES_LGAP;
         }
         p->zone_on[k] = (mask & (int)ES_ZONEBIT(es_zone_order[k])) != 0;
-        prev = es_checkbox(p, prev, ES_ID_ZONE + k, es_zone_label[k],
+        prev = es_checkbox(p, prev, ES_ID_ZONE + k, es_t(es_zone_label[k]),
                            PLACETEXT_RIGHT, cx, y + row * p->rowh,
                            p->zone_on[k]);
     }
@@ -691,7 +780,7 @@ static int es_build(struct ESPrefs *p)
             f->y = y;
             f->w = fw;
             f->h = g[i].h;
-            f->title = g[i].name;
+            f->title = es_t(g[i].name);
         }
         if (g[i].first < 0) {
             gad = es_checkbox(p, gad, ES_ID_OFFSCREEN, es_off_label,
@@ -732,17 +821,18 @@ static int es_build(struct ESPrefs *p)
                            GTCY_Active, p->page,
                            TAG_DONE);
     }
-    button_w = es_text_w(p, "Cancel") + 16;
+    button_w = es_button_w(p);
     if (gad != NULL) {
         int bx = p->inner_w - ES_PAD - button_w * 3 - ES_GAP * 2;
 
-        gad = es_button(p, gad, "Save", ES_ID_SAVE, bx, p->button_y, button_w);
+        gad = es_button(p, gad, es_save_text(), ES_ID_SAVE, bx, p->button_y,
+                        button_w);
         if (gad != NULL) {
-            gad = es_button(p, gad, "Use", ES_ID_USE,
+            gad = es_button(p, gad, es_use_text(), ES_ID_USE,
                             bx + button_w + ES_GAP, p->button_y, button_w);
         }
         if (gad != NULL) {
-            gad = es_button(p, gad, "Cancel", ES_ID_CANCEL,
+            gad = es_button(p, gad, es_cancel_text(), ES_ID_CANCEL,
                             bx + (button_w + ES_GAP) * 2,
                             p->button_y, button_w);
         }
@@ -928,16 +1018,21 @@ static void es_menu_pick(struct ESPrefs *p, UWORD code)
 static void es_about(struct ESPrefs *p)
 {
     struct EasyStruct es;
+    const char *licence = es_t(ES_N("MIT licence"));
+    ULONG args[2];
 
+    /* the arguments, not the text, carry the licence: a % in a
+     * translation is printed, not read */
+    args[0] = (ULONG)licence;
+    args[1] = (ULONG)ES_CLASSIC_REPO_URL;
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (UBYTE *)"About EdgeSnap Preferences";
+    es.es_Title = (UBYTE *)es_t(ES_N("About EdgeSnap Preferences"));
     es.es_TextFormat = (UBYTE *)("EdgeSnap " ES_VERSION_LABEL " ("
                                  ES_VERSION_DATE ")\n"
-                                 "(c) 2026 Michele Dipace, MIT licence\n\n"
-                                 ES_CLASSIC_REPO_URL);
-    es.es_GadgetFormat = (UBYTE *)"OK";
-    EasyRequestArgs(p->win, &es, NULL, NULL);
+                                 "(c) 2026 Michele Dipace, %s\n\n%s");
+    es.es_GadgetFormat = (UBYTE *)es_t(ES_N("OK"));
+    EasyRequestArgs(p->win, &es, NULL, args);
 }
 
 /* The two links, each with a button that puts it on the clipboard. */
@@ -945,14 +1040,18 @@ static void es_support(struct ESPrefs *p)
 {
     struct EasyStruct es;
     const char *url = NULL;
+    const char *body;
 
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (UBYTE *)"Support development";
-    es.es_TextFormat = (UBYTE *)ESP_SUPPORT_BODY;
-    es.es_GadgetFormat = (UBYTE *)"Copy Patreon link|Copy Ko-fi link|Close";
+    es.es_Title = (UBYTE *)es_t(ES_N("Support development"));
+    /* the body is text, not a format: a % in it stays a % */
+    es.es_TextFormat = (UBYTE *)"%s";
+    es.es_GadgetFormat = (UBYTE *)es_t(ES_N("Copy Patreon link|"
+                                            "Copy Ko-fi link|Close"));
     /* 1 and 2 count the buttons from the left; Close, the last, is 0 */
-    switch (EasyRequestArgs(p->win, &es, NULL, NULL)) {
+    body = esp_support_body();
+    switch (EasyRequestArgs(p->win, &es, NULL, &body)) {
     case 1:
         url = ESP_SUPPORT_URL;
         break;
@@ -961,9 +1060,9 @@ static void es_support(struct ESPrefs *p)
         break;
     }
     if (url != NULL && !esp_clip_text(url)) {
-        es.es_TextFormat = (UBYTE *)"The link could not be put on the "
-                           "clipboard.";
-        es.es_GadgetFormat = (UBYTE *)"OK";
+        es.es_TextFormat = (UBYTE *)es_t(ES_N("The link could not be put "
+                                              "on the clipboard."));
+        es.es_GadgetFormat = (UBYTE *)es_t(ES_N("OK"));
         EasyRequestArgs(p->win, &es, NULL, NULL);
     }
 }
@@ -1075,18 +1174,20 @@ static int es_key_error(struct ESPrefs *p, int bad, int duplicate,
     }
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (UBYTE *)"EdgeSnap Preferences";
-    es.es_GadgetFormat = (UBYTE *)"OK";
-    args[0] = (ULONG)p->table[bad].label;
+    es.es_Title = (UBYTE *)es_t(ES_N("EdgeSnap Preferences"));
+    es.es_GadgetFormat = (UBYTE *)es_t(ES_N("OK"));
+    args[0] = (ULONG)es_t(p->table[bad].label);
     args[1] = (ULONG)text;
     if (duplicate >= 0) {
-        args[2] = (ULONG)p->table[duplicate].label;
-        es.es_TextFormat = (UBYTE *)"The hotkey for %s:\n%s\n\nMatches %s. "
-                                  "Choose another key or leave it empty.";
+        args[2] = (ULONG)es_t(p->table[duplicate].label);
+        es.es_TextFormat = (UBYTE *)es_t(ES_N("The hotkey for %s:\n%s\n\n"
+                                              "Matches %s. Choose another "
+                                              "key or leave it empty."));
     } else {
-        es.es_TextFormat = (UBYTE *)"Invalid hotkey for %s:\n%s\n\nUse an input "
-                                  "description as Exchange writes it, or "
-                                  "leave it empty.";
+        es.es_TextFormat = (UBYTE *)es_t(ES_N("Invalid hotkey for %s:\n%s"
+                                              "\n\nUse an input description "
+                                              "as Exchange writes it, or "
+                                              "leave it empty."));
     }
     EasyRequestArgs(p->win, &es, NULL, args);
     p->focus = bad;
@@ -1127,6 +1228,7 @@ static int es_validate(struct ESPrefs *p)
 static int es_store_offscreen(struct ESPrefs *p, int permanent)
 {
     static struct EasyStruct es;
+    const char *body;
 
     if (!p->off_avail) {
         return 1;
@@ -1142,32 +1244,35 @@ static int es_store_offscreen(struct ESPrefs *p, int permanent)
     }
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (UBYTE *)"EdgeSnap Preferences";
-    es.es_TextFormat = (UBYTE *)(permanent ?
-        "\"Windows can move off-screen\" is a setting of AmigaOS.\n"
-        "To change it, AmigaOS now asks to reset the Workbench\n"
-        "screen and names the windows to close first.\n\n"
-        "Close them and press Retry, or press Cancel:\n"
-        "the setting is saved either way, and takes\n"
-        "effect when the system starts again." :
-        "\"Windows can move off-screen\" is a setting of AmigaOS.\n"
-        "To change it, AmigaOS now asks to reset the Workbench\n"
-        "screen and names the windows to close first.\n\n"
-        "Close them and press Retry. With Cancel the\n"
-        "setting stays as it was.");
-    es.es_GadgetFormat = (UBYTE *)"OK";
-    EasyRequestArgs(p->win, &es, NULL, NULL);
+    es.es_Title = (UBYTE *)es_t(ES_N("EdgeSnap Preferences"));
+    /* Intuition's own requester that follows is in English on 3.2,
+     * Retry and Cancel included, so those two words stay English. */
+    es.es_TextFormat = (UBYTE *)"%s";
+    body = permanent ?
+        es_t(ES_N("\"Windows can move off-screen\" is a setting of "
+                  "AmigaOS.\nTo change it, AmigaOS now asks to reset the "
+                  "Workbench\nscreen and names the windows to close "
+                  "first.\n\nClose them and press Retry, or press "
+                  "Cancel:\nthe setting is saved either way, and takes\n"
+                  "effect when the system starts again.")) :
+        es_t(ES_N("\"Windows can move off-screen\" is a setting of "
+                  "AmigaOS.\nTo change it, AmigaOS now asks to reset the "
+                  "Workbench\nscreen and names the windows to close "
+                  "first.\n\nClose them and press Retry. With Cancel the\n"
+                  "setting stays as it was."));
+    es.es_GadgetFormat = (UBYTE *)es_t(ES_N("OK"));
+    EasyRequestArgs(p->win, &es, NULL, &body);
     return eso_set(p->off_now, 1, permanent);
 }
 
 static int es_run(struct ESPrefs *p)
 {
-    int rc = RETURN_OK, done = 0;
+    int rc = RETURN_OK, done = 0, i;
     ULONG winsig;
 
     p->win = OpenWindowTags(NULL,
                             WA_PubScreen, (ESTagData)p->scr,
-                            WA_Title, (ESTagData)"EdgeSnap Preferences",
+                            WA_Title, (ESTagData)es_t(ES_N("EdgeSnap Preferences")),
                             WA_InnerWidth, p->inner_w,
                             WA_InnerHeight, p->inner_h,
                             WA_Left, 20,
@@ -1192,6 +1297,12 @@ static int es_run(struct ESPrefs *p)
         return RETURN_FAIL;
     }
     /* Without its menu the window still does its job. */
+    for (i = 0; es_menu[i].nm_Type != NM_END; i++) {
+        if (es_menu[i].nm_Label != NM_BARLABEL) {
+            es_menu[i].nm_Label = (STRPTR)es_t((const char *)
+                                               es_menu[i].nm_Label);
+        }
+    }
     p->menu = CreateMenus(es_menu, TAG_DONE);
     if (p->menu != NULL &&
         (!LayoutMenus(p->menu, p->vi, GTMN_NewLookMenus, TRUE, TAG_DONE) ||
@@ -1348,7 +1459,6 @@ int main(int argc, char **argv)
     }
     for (i = 0; i < p.count; i++) {
         if (i == 0 || !es_same_group(p.table[i].page, p.table[i - 1].page)) {
-            p.page_name[p.pages] = (char *)p.table[i].page;
             p.page_first[p.pages++] = i;
         }
         p.value[i] = es_setting_value(&p.cfg, i);
@@ -1391,7 +1501,19 @@ int main(int argc, char **argv)
     p.bl = p.scr->WBorLeft;
     p.bt = p.scr->WBorTop + p.scr->Font->ta_YSize + 1;
 
+    es_locale_open();
+    es_texts(&p);
     es_size(&p);
+    if (!es_fits(&p)) {
+        /* said in a Shell only: Workbench has nowhere to show it */
+        printf("EdgeSnapPrefs: in this language the window would be "
+               "%dx%d inside, more than the screen: English instead\n",
+               p.inner_w, p.inner_h);
+        es_english = 1;
+        es_texts(&p);
+        p.inner_w = p.inner_h = p.button_y = p.page_w = 0;
+        es_size(&p);
+    }
     if (!es_build(&p)) {
         printf("EdgeSnapPrefs: the gadgets would not build\n");
         goto out;
@@ -1420,5 +1542,7 @@ out:
     if (IntuitionBase != NULL) {
         CloseLibrary((struct Library *)IntuitionBase);
     }
+    /* last: the menus and the cycle kept pointers into the catalog */
+    es_locale_close();
     return rc;
 }

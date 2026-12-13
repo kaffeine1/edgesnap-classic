@@ -66,9 +66,11 @@ CORE_SRC := core/zones.c core/panels.c core/engine.c core/registry.c \
 # core/icontrol.c: the body reads AmigaOS's off-screen setting for the push
 BODY_SRC := library/edgesnap_body.c $(CORE_SRC) core/icontrol.c
 # frame_bits.c: the classic preview frame's pixels, host-tested;
-# mcp_config.c: the two lines of MCP's configuration KEEPMCP=NO borrows
-CX_SRC := commodity/edgesnap_cx.c commodity/frame_bits.c commodity/mcp_config.c
-HEADERS := $(wildcard core/*.h include/*.h library/*.h commodity/*.h)
+# mcp_config.c: the two lines of MCP's configuration KEEPMCP=NO borrows;
+# es_locale.c: its requesters and Exchange's line in the user's language
+CX_SRC := commodity/edgesnap_cx.c commodity/frame_bits.c commodity/mcp_config.c \
+          prefs/es_locale.c
+HEADERS := $(wildcard core/*.h include/*.h library/*.h commodity/*.h prefs/*.h)
 
 LIB := $(OUT)/edgesnap.library
 CX := $(OUT)/EdgeSnap
@@ -83,6 +85,7 @@ SFD := $(GEN)/edgesnap_lib.sfd
 STUBS := $(GEN)/inline/edgesnap.h $(GEN)/proto/edgesnap.h
 
 PREFS_SRC := prefs/gadtools/edgesnap_prefs.c prefs/prefs_io.c prefs/support.c \
+             prefs/es_locale.c \
              prefs/icontrol_offscreen.c core/icontrol.c core/config.c \
              core/engine.c core/zones.c core/panels.c
 

@@ -1,388 +1,224 @@
-; core/config.c:415 choice 0 of BYPASSQUAL (es_qual_choices)
-MSG_BYPASSQUAL_NONE (1//)
-none
+; EdgeSnap's texts: the catalog description. Each text is
+; "MSG_NAME (id//)" and its English on the next line, with \n for a line
+; break and \e for the escape character. scripts/catalog.py extract keeps
+; it in step with the sources; do not renumber. A text no source uses any
+; more is marked "; unused" and keeps its id, which no other text gets.
+; A translation is catalogs/<language>.ct, kept in step by
+; scripts/catalog.py update <language>. Keep every %s and %ld of a text,
+; in the same order, and its _ (the key of a button or a menu).
+#language english
+#version 1
 ;
-; core/config.c:415 choice 1 of BYPASSQUAL (es_qual_choices)
-MSG_BYPASSQUAL_ALT (2//)
-alt
-;
-; core/config.c:415 choice 2 of BYPASSQUAL (es_qual_choices)
-MSG_BYPASSQUAL_CTRL (3//)
-ctrl
-;
-; core/config.c:415 choice 3 of BYPASSQUAL (es_qual_choices)
-MSG_BYPASSQUAL_SHIFT (4//)
-shift
-;
-; core/config.c:419, 422, 425 group of ZONES, BYPASSQUAL, CYCLESIZES
-MSG_GROUP_ZONES (5//)
-Zones
-;
-; core/config.c:419 label of ZONES
-MSG_ZONES_LABEL (6//)
-Which corners and edges react
-;
-; core/config.c:420 help of ZONES
-MSG_ZONES_HELP (7//)
-Which screen edges and corners snap a window.
-;
-; core/config.c:422 label of BYPASSQUAL
-MSG_BYPASSQUAL_LABEL (8//)
-Hold to ignore zones
-;
-; core/config.c:423 help of BYPASSQUAL
-MSG_BYPASSQUAL_HELP (9//)
-Qualifier that lets a window be dragged past the zones.
-;
-; core/config.c:425 label of CYCLESIZES
-MSG_CYCLESIZES_LABEL (10//)
-Repeat a hotkey for a third
-;
-; core/config.c:426-427 help of CYCLESIZES
-MSG_CYCLESIZES_HELP (11//)
-Pressing the same side hotkey again gives the window two thirds of the screen, then one third, then a half again.
-;
-; core/config.c:429, 432, 437 group of EDGEPX, CORNERDIV, DRAGMINPX (also prefs/gadtools/edgesnap_prefs.c:226 es_off_after)
-MSG_GROUP_SENSITIVITY (12//)
-Sensitivity
-;
-; core/config.c:429 label of EDGEPX
-MSG_EDGEPX_LABEL (13//)
-Edge distance
-;
-; core/config.c:430 help of EDGEPX
-MSG_EDGEPX_HELP (14//)
-How close to an edge the pointer must come, in pixels.
-;
-; core/config.c:432 label of CORNERDIV
-MSG_CORNERDIV_LABEL (15//)
-Corner size
-;
-; core/config.c:433-435 help of CORNERDIV
-MSG_CORNERDIV_HELP (16//)
-0: a corner only where the pointer is pushed into it. From 2: a band at each end of the side edges, the usable height divided by this.
-;
-; core/config.c:437 label of DRAGMINPX
-MSG_DRAGMINPX_LABEL (17//)
-Drag threshold
-;
-; core/config.c:438 help of DRAGMINPX
-MSG_DRAGMINPX_HELP (18//)
-How far the pointer must travel before it counts as a drag.
-;
-; core/config.c:440, 443 group of PREVIEW, ANIMATE
-MSG_GROUP_LOOK (19//)
-Look
-;
-; core/config.c:440 label of PREVIEW
-MSG_PREVIEW_LABEL (20//)
-Show the preview frame
-;
-; core/config.c:441 help of PREVIEW
-MSG_PREVIEW_HELP (21//)
-Outline where the window will land while dragging.
-;
-; core/config.c:443 label of ANIMATE
-MSG_ANIMATE_LABEL (22//)
-Glide into place
-;
-; core/config.c:444-446 help of ANIMATE
-MSG_ANIMATE_HELP (23//)
-Move the window to its zone in a few steps instead of one. Every step asks the program to redraw itself, so on a slow machine or with a large window the plain jump looks better.
-;
-; core/config.c:448, 451 group of PANELDETECT, PANELMARGIN
-MSG_GROUP_DOCKS (24//)
-Docks
-;
-; core/config.c:448 label of PANELDETECT
-MSG_PANELDETECT_LABEL (25//)
-Keep clear of docks
-;
-; core/config.c:449 help of PANELDETECT
-MSG_PANELDETECT_HELP (26//)
-Detect docks and panels, and never cover them.
-;
-; core/config.c:451 label of PANELMARGIN
-MSG_PANELMARGIN_LABEL (27//)
-Space around a dock
-;
-; core/config.c:452 help of PANELMARGIN
-MSG_PANELMARGIN_HELP (28//)
-Breathing room left around a detected dock, in pixels.
-;
-; core/config.c:454, 457, 460, 463 group of MARGINLEFT, MARGINTOP, MARGINRIGHT, MARGINBOTTOM
-MSG_GROUP_MARGINS (29//)
-Margins
-;
-; core/config.c:454 label of MARGINLEFT
-MSG_MARGINLEFT_LABEL (30//)
+MSG_PROJECT (1//)
+Project
+MSG_ABOUT (2//)
+About...
+MSG_SUPPORT_DEVELOPMENT (3//)
+Support development...
+MSG_QUIT (4//)
+Quit
+MSG_LEFT (5//)
 Left
-;
-; core/config.c:455 help of MARGINLEFT
-MSG_MARGINLEFT_HELP (31//)
-Extra space left free at the left edge.
-;
-; core/config.c:457 label of MARGINTOP
-MSG_MARGINTOP_LABEL (32//)
-Top
-;
-; core/config.c:458 help of MARGINTOP
-MSG_MARGINTOP_HELP (33//)
-Extra space left free at the top edge.
-;
-; core/config.c:460 label of MARGINRIGHT
-MSG_MARGINRIGHT_LABEL (34//)
+MSG_RIGHT (6//)
 Right
-;
-; core/config.c:461 help of MARGINRIGHT
-MSG_MARGINRIGHT_HELP (35//)
-Extra space left free at the right edge.
-;
-; core/config.c:463 label of MARGINBOTTOM
-MSG_MARGINBOTTOM_LABEL (36//)
-Bottom
-;
-; core/config.c:464 help of MARGINBOTTOM
-MSG_MARGINBOTTOM_HELP (37//)
-Extra space left free at the bottom edge.
-;
-; prefs/gadtools/edgesnap_prefs.c:77 zone checkbox label 0 (es_zone_label)
-MSG_ZONE_LEFT (38//)
-Left
-;
-; prefs/gadtools/edgesnap_prefs.c:77 zone checkbox label 1 (es_zone_label)
-MSG_ZONE_RIGHT (39//)
-Right
-;
-; prefs/gadtools/edgesnap_prefs.c:78 zone checkbox label 2 (es_zone_label)
-MSG_ZONE_TOP_LEFT (40//)
+MSG_TOP_LEFT (7//)
 Top left
-;
-; prefs/gadtools/edgesnap_prefs.c:78 zone checkbox label 3 (es_zone_label)
-MSG_ZONE_TOP_RIGHT (41//)
+MSG_TOP_RIGHT (8//)
 Top right
-;
-; prefs/gadtools/edgesnap_prefs.c:79 zone checkbox label 4 (es_zone_label)
-MSG_ZONE_BOTTOM_LEFT (42//)
+MSG_BOTTOM_LEFT (9//)
 Bottom left
-;
-; prefs/gadtools/edgesnap_prefs.c:79 zone checkbox label 5 (es_zone_label)
-MSG_ZONE_BOTTOM_RIGHT (43//)
+MSG_BOTTOM_RIGHT (10//)
 Bottom right
-;
-; prefs/gadtools/edgesnap_prefs.c:80 zone checkbox label 6 (es_zone_label)
-MSG_ZONE_MAXIMIZE (44//)
+MSG_MAXIMIZE (11//)
 Maximize
-;
-; prefs/gadtools/edgesnap_prefs.c:224 AmigaOS group title (es_off_group)
-MSG_GROUP_AMIGAOS (45//)
-AmigaOS
-;
-; prefs/gadtools/edgesnap_prefs.c:225 off-screen checkbox label (es_off_label)
-MSG_OFFSCREEN_LABEL (46//)
-Windows can move off-screen:
-;
-; prefs/gadtools/edgesnap_prefs.c:538 Save button
-MSG_BUTTON_SAVE (47//)
-Save
-;
-; prefs/gadtools/edgesnap_prefs.c:540 Use button
-MSG_BUTTON_USE (48//)
-Use
-;
-; prefs/gadtools/edgesnap_prefs.c:544 Cancel button (also measured at 534)
-MSG_BUTTON_CANCEL (49//)
-Cancel
-;
-; prefs/gadtools/edgesnap_prefs.c:682, 707 off-screen requester title and preferences window title
-MSG_PREFS_TITLE (50//)
+MSG_NOT_SHOWN_NOW_WINDOWS_ARE (12//)
+Not shown now: windows are dragged with\ntheir contents and compositing is off.
+MSG_WINDOWS_CAN_MOVE_OFF_SCREEN (13//)
+Windows can move off-screen
+MSG_SAVE (14//)
+_Save
+MSG_USE (15//)
+_Use
+MSG_CANCEL (16//)
+_Cancel
+MSG_EDGESNAP_PREFERENCES (17//)
 EdgeSnap Preferences
-;
-; prefs/gadtools/edgesnap_prefs.c:684-689 off-screen requester text when saving (permanent)
-MSG_REQ_OFFSCREEN_SAVE (51//)
-\"Windows can move off-screen\" is a setting of AmigaOS.\nTo change it, AmigaOS now asks to reset the Workbench\nscreen and names the windows to close first.\n\nClose them and press Retry, or press Cancel:\nthe setting is saved either way, and takes\neffect when the system starts again.
-;
-; prefs/gadtools/edgesnap_prefs.c:690-694 off-screen requester text when using (session only)
-MSG_REQ_OFFSCREEN_USE (52//)
-\"Windows can move off-screen\" is a setting of AmigaOS.\nTo change it, AmigaOS now asks to reset the Workbench\nscreen and names the windows to close first.\n\nClose them and press Retry. With Cancel the\nsetting stays as it was.
-;
-; prefs/gadtools/edgesnap_prefs.c:695 off-screen requester button
-MSG_REQ_OFFSCREEN_OK (53//)
+MSG_OK (18//)
 OK
-;
-; commodity/edgesnap_cx.c:3550 spike_fatal requester title
-MSG_FATAL_TITLE (54//)
-EdgeSnap
-;
-; commodity/edgesnap_cx.c:3552 spike_fatal requester button
-MSG_FATAL_OK (55//)
-OK
-;
-; commodity/edgesnap_cx.c:3563 spike_fatal when esb_init fails (ES_STATIC_CORE)
-MSG_FATAL_INIT_CORE (56//)
-EdgeSnap could not initialise its snapping core.
-;
-; commodity/edgesnap_cx.c:3579-3582 spike_fatal when edgesnap.library cannot be opened
-MSG_FATAL_OPEN_LIB (57//)
-edgesnap.library could not be opened.\n\nIt belongs in LIBS:. If EdgeSnap was installed and this still happens, the installation did not finish.
-;
-; commodity/edgesnap_cx.c:3595-3598 spike_fatal when edgesnap.library revision is too old
-MSG_FATAL_OLD_LIB (58//)
-edgesnap.library is older than this EdgeSnap needs.\n\nInstall the package again: the library in LIBS: must be replaced along with the commodity.
-;
-; commodity/edgesnap_cx.c:3607-3609 spike_fatal when edgesnap.library has no main interface (__amigaos4__)
-MSG_FATAL_NO_IFACE (59//)
-edgesnap.library is there but has no main interface.\n\nIt is probably an older version than this EdgeSnap needs: install the package again.
-;
-; commodity/edgesnap_cx.c:4365 Exchange broker title (nb_Title, joined with ES_VERSION)
-MSG_BROKER_TITLE (60//)
-EdgeSnap %s by Michele Dipace
-;
-; commodity/edgesnap_cx.c:4366 Exchange broker description (nb_Descr)
-MSG_BROKER_DESCR (61//)
-Drag windows to screen edges to tile them
-;
-; commodity/edgesnap_cx.c:4401-4403 spike_fatal when CxBroker fails
-MSG_FATAL_BROKER (62//)
-EdgeSnap could not register itself with Commodities.\n\nIt will not run. Exchange and commodities.library are what it needs.
-;
-; core/config.c:558 page of the first rows
-MSG_PAGE_SNAPPING (63//)
-Snapping
-;
-; core/config.c:606 page of HOTKEYLEFT and below
-MSG_PAGE_HOTKEYS (64//)
-Hotkeys
-;
-; core/config.c:606 group of HOTKEYLEFT to CYCLESIZES
-MSG_GROUP_SNAP (65//)
-Snap the active window
-;
-; core/config.c:637 group of HOTKEYSELECT, CX_POPKEY
-MSG_GROUP_OPEN (66//)
-Open
-;
-; core/config.c:643 group of HOTKEYDUMP, HOTKEYFRAME
-MSG_GROUP_DIAGNOSTICS (67//)
-Diagnostics
-;
-; core/config.c:564 label of DRAGRESTORE
-MSG_DRAGRESTORE_LABEL (68//)
-Old size when dragged away
-;
-; core/config.c:565 help of DRAGRESTORE
-MSG_DRAGRESTORE_HELP (69//)
-A snapped window dragged by its title bar and let go away from the edges gets back the size it had before it was snapped, under the pointer. With the bypass key held it keeps the snapped size.
-;
-; core/config.c:606 label of HOTKEYLEFT
-MSG_HOTKEYLEFT_LABEL (70//)
-Left half
-;
-; core/config.c:607 help of HOTKEYLEFT
-MSG_HOTKEYLEFT_HELP (71//)
-Snap left. Repeat for the width cycle below.
-;
-; core/config.c:609 label of HOTKEYRIGHT
-MSG_HOTKEYRIGHT_LABEL (72//)
-Right half
-;
-; core/config.c:610 help of HOTKEYRIGHT
-MSG_HOTKEYRIGHT_HELP (73//)
-Snap right. Repeat for the width cycle below.
-;
-; core/config.c:612 label of HOTKEYMAX
-MSG_HOTKEYMAX_LABEL (74//)
-Maximize
-;
-; core/config.c:613 help of HOTKEYMAX
-MSG_HOTKEYMAX_HELP (75//)
-Fill the usable screen area.
-;
-; core/config.c:615 label of HOTKEYTOPLEFT
-MSG_HOTKEYTOPLEFT_LABEL (76//)
-Top left
-;
-; core/config.c:616 help of HOTKEYTOPLEFT
-MSG_HOTKEYTOPLEFT_HELP (77//)
-Snap to the top left quarter.
-;
-; core/config.c:618 label of HOTKEYTOPRIGHT
-MSG_HOTKEYTOPRIGHT_LABEL (78//)
-Top right
-;
-; core/config.c:619 help of HOTKEYTOPRIGHT
-MSG_HOTKEYTOPRIGHT_HELP (79//)
-Snap to the top right quarter.
-;
-; core/config.c:621 label of HOTKEYBOTTOMLEFT
-MSG_HOTKEYBOTTOMLEFT_LABEL (80//)
-Bottom left
-;
-; core/config.c:622 help of HOTKEYBOTTOMLEFT
-MSG_HOTKEYBOTTOMLEFT_HELP (81//)
-Snap to the bottom left quarter.
-;
-; core/config.c:624 label of HOTKEYBOTTOMRIGHT
-MSG_HOTKEYBOTTOMRIGHT_LABEL (82//)
-Bottom right
-;
-; core/config.c:625 help of HOTKEYBOTTOMRIGHT
-MSG_HOTKEYBOTTOMRIGHT_HELP (83//)
-Snap to the bottom right quarter.
-;
-; core/config.c:627 label of HOTKEYCENTRE
-MSG_HOTKEYCENTRE_LABEL (84//)
-Centre
-;
-; core/config.c:628 help of HOTKEYCENTRE
-MSG_HOTKEYCENTRE_HELP (85//)
-Keep the window's own size and put it in the middle.
-;
-; core/config.c:630 label of HOTKEYRESTORE
-MSG_HOTKEYRESTORE_LABEL (86//)
-Put back
-;
-; core/config.c:631 help of HOTKEYRESTORE
-MSG_HOTKEYRESTORE_HELP (87//)
-Restore the box the window had before its first snap.
-;
-; core/config.c:637 label of HOTKEYSELECT
-MSG_HOTKEYSELECT_LABEL (88//)
-Selector
-;
-; core/config.c:638 help of HOTKEYSELECT
-MSG_HOTKEYSELECT_HELP (89//)
-Open the selector under the pointer. The same hotkey closes it.
-;
-; core/config.c:640 label of CX_POPKEY
-MSG_POPKEY_LABEL (90//)
-Preferences
-;
-; core/config.c:641 help of CX_POPKEY
-MSG_POPKEY_HELP (91//)
-Open these preferences, as Exchange's Show does. POPKEY works too.
-;
-; core/config.c:643 label of HOTKEYDUMP
-MSG_HOTKEYDUMP_LABEL (92//)
-Window dump
-;
-; core/config.c:644 help of HOTKEYDUMP
-MSG_HOTKEYDUMP_HELP (93//)
-Print the windows and dock decisions in the commodity's output.
-;
-; core/config.c:646 label of HOTKEYFRAME
-MSG_HOTKEYFRAME_LABEL (94//)
-Preview frame test
-;
-; core/config.c:647 help of HOTKEYFRAME
-MSG_HOTKEYFRAME_HELP (95//)
-Show the preview frame briefly, without a drag.
-;
-; prefs/gadtools/edgesnap_prefs.c: requester when a hotkey repeats another (as prefs/os4)
-MSG_REQ_HOTKEY_DUPLICATE (96//)
+MSG_THE_HOTKEY_FOR_S_S (19//)
 The hotkey for %s:\n%s\n\nMatches %s. Choose another key or leave it empty.
-;
-; prefs/gadtools/edgesnap_prefs.c: requester when ParseIX refuses a hotkey (as prefs/os4)
-MSG_REQ_HOTKEY_INVALID (97//)
+MSG_INVALID_HOTKEY_FOR_S_S (20//)
 Invalid hotkey for %s:\n%s\n\nUse an input description as Exchange writes it, or leave it empty.
-;
+MSG_WINDOWS_CAN_MOVE_OFF_SCREEN_2 (21//)
+\"Windows can move off-screen\" could not be written:\nthe system's GUI preferences file refused it.
+MSG_ABOUT_EDGESNAP_PREFERENCES (22//)
+About EdgeSnap Preferences
+MSG_SUPPORT_DEVELOPMENT_2 (23//)
+Support development
+MSG_COPY_PATREON_LINK_COPY_KO (24//)
+Copy Patreon link|Copy Ko-fi link|Close
+MSG_THE_LINK_COULD_NOT_BE (25//)
+The link could not be put on the clipboard.
+MSG_THE_PREFERENCES_COULD_NOT_BE (26//)
+The preferences could not be written.
+MSG_THE_SYSTEMS_OWN_SETTING_THE (27//)
+The system's own setting, the same one IControl has.\nWithout it a dragged window stops at the edge of the screen,\nand holds the pointer back with it.
+MSG_OK_2 (28//)
+_OK
+MSG_COPY_PATREON_LINK_COPY_KO_2 (29//)
+Copy _Patreon link|Copy _Ko-fi link|C_lose
+MSG_C_WINDOWS_CAN_MOVE_OFF (30//)
+\ec\"Windows can move off-screen\" could not be written:\nthe system's preferences file refused it.
+MSG_WINDOW_SNAPPING_PREFERENCES (31//)
+Window snapping preferences
+MSG_SUPPORT_MY_WORK_ON_PATREON (32//)
+Support my work on Patreon. Contributions are voluntary;\nno subscription is required to use this software.
+MSG_IF_YOU_PREFER_A_ONE (33//)
+If you prefer a one-time contribution, you can\nsupport my work on Ko-fi.
+MSG_MIT_LICENCE (34//)
+MIT licence
+MSG_EDGESNAP_COULD_NOT_INITIALISE_ITS (35//)
+EdgeSnap could not initialise its snapping core.
+MSG_EDGESNAP_LIBRARY_COULD_NOT_BE (36//)
+edgesnap.library could not be opened.\n\nIt belongs in LIBS:. If EdgeSnap was installed and this still happens, the installation did not finish.
+MSG_EDGESNAP_LIBRARY_IS_OLDER_THAN (37//)
+edgesnap.library is older than this EdgeSnap needs.\n\nInstall the package again: the library in LIBS: must be replaced along with the commodity.
+MSG_EDGESNAP_LIBRARY_IS_THERE_BUT (38//)
+edgesnap.library is there but has no main interface.\n\nIt is probably an older version than this EdgeSnap needs: install the package again.
+; unused
+MSG_DRAG_WINDOWS_TO_SCREEN_EDGES (39//)
+Drag windows to screen edges to tile them
+MSG_EDGESNAP_COULD_NOT_REGISTER_ITSELF (40//)
+EdgeSnap could not register itself with Commodities.\n\nIt will not run. Exchange and commodities.library are what it needs.
+MSG_SNAPPING (41//)
+Snapping
+MSG_ZONES (42//)
+Zones
+MSG_WHICH_CORNERS_AND_EDGES_REACT (43//)
+Which corners and edges react
+MSG_WHICH_SCREEN_EDGES_AND_CORNERS (44//)
+Which screen edges and corners snap a window.
+MSG_HOLD_TO_IGNORE_ZONES (45//)
+Hold to ignore zones
+MSG_QUALIFIER_THAT_LETS_A_WINDOW (46//)
+Qualifier that lets a window be dragged past the zones.
+MSG_OLD_SIZE_WHEN_DRAGGED_AWAY (47//)
+Old size when dragged away
+MSG_A_SNAPPED_WINDOW_DRAGGED_BY (48//)
+A snapped window dragged by its title bar and let go away from the edges gets back the size it had before it was snapped, under the pointer. With the bypass key held it keeps the snapped size.
+MSG_SENSITIVITY (49//)
+Sensitivity
+MSG_EDGE_DISTANCE (50//)
+Edge distance
+MSG_HOW_CLOSE_TO_AN_EDGE (51//)
+How close to an edge the pointer must come, in pixels.
+MSG_CORNER_SIZE (52//)
+Corner size
+MSG_0_A_CORNER_ONLY_WHERE (53//)
+0: a corner only where the pointer is pushed into it. From 2: a band at each end of the side edges, the usable height divided by this.
+MSG_DRAG_THRESHOLD (54//)
+Drag threshold
+MSG_HOW_FAR_THE_POINTER_MUST (55//)
+How far the pointer must travel before it counts as a drag.
+MSG_PUSH_AGAINST_AN_EDGE (56//)
+Push against an edge
+MSG_A_WINDOW_HELD_AT_AN (57//)
+A window held at an edge, because it may not leave the screen or AmigaOS 4's edge resistance stops it, keeps the pointer back. Pushing the mouse on this far, in pixels, counts as reaching the edge. 0: off, only the pointer itself reaching the edge snaps.
+MSG_LOOK (58//)
+Look
+MSG_SHOW_THE_PREVIEW_FRAME (59//)
+Show the preview frame
+MSG_OUTLINE_WHERE_THE_WINDOW_WILL (60//)
+Outline where the window will land while dragging.
+MSG_GLIDE_INTO_PLACE (61//)
+Glide into place
+MSG_MOVE_THE_WINDOW_TO_ITS (62//)
+Move the window to its zone in a few steps instead of one. Every step asks the program to redraw itself, so on a slow machine or with a large window the plain jump looks better.
+MSG_SCREEN (63//)
+Screen
+MSG_DOCKS (64//)
+Docks
+MSG_KEEP_CLEAR_OF_DOCKS (65//)
+Keep clear of docks
+MSG_DETECT_DOCKS_AND_PANELS_AND (66//)
+Detect docks and panels, and never cover them.
+MSG_SPACE_AROUND_A_DOCK (67//)
+Space around a dock
+MSG_BREATHING_ROOM_LEFT_AROUND_A (68//)
+Breathing room left around a detected dock, in pixels.
+MSG_MARGINS (69//)
+Margins
+MSG_EXTRA_SPACE_LEFT_FREE_AT (70//)
+Extra space left free at the left edge.
+MSG_TOP (71//)
+Top
+MSG_EXTRA_SPACE_LEFT_FREE_AT_2 (72//)
+Extra space left free at the top edge.
+MSG_EXTRA_SPACE_LEFT_FREE_AT_3 (73//)
+Extra space left free at the right edge.
+MSG_BOTTOM (74//)
+Bottom
+MSG_EXTRA_SPACE_LEFT_FREE_AT_4 (75//)
+Extra space left free at the bottom edge.
+MSG_HOTKEYS (76//)
+Hotkeys
+MSG_SNAP_THE_ACTIVE_WINDOW (77//)
+Snap the active window
+MSG_LEFT_HALF (78//)
+Left half
+MSG_SNAP_LEFT_REPEAT_FOR_THE (79//)
+Snap left. Repeat for the width cycle below.
+MSG_RIGHT_HALF (80//)
+Right half
+MSG_SNAP_RIGHT_REPEAT_FOR_THE (81//)
+Snap right. Repeat for the width cycle below.
+MSG_FILL_THE_USABLE_SCREEN_AREA (82//)
+Fill the usable screen area.
+MSG_SNAP_TO_THE_TOP_LEFT (83//)
+Snap to the top left quarter.
+MSG_SNAP_TO_THE_TOP_RIGHT (84//)
+Snap to the top right quarter.
+MSG_SNAP_TO_THE_BOTTOM_LEFT (85//)
+Snap to the bottom left quarter.
+MSG_SNAP_TO_THE_BOTTOM_RIGHT (86//)
+Snap to the bottom right quarter.
+MSG_CENTRE (87//)
+Centre
+MSG_KEEP_THE_WINDOWS_OWN_SIZE (88//)
+Keep the window's own size and put it in the middle.
+MSG_PUT_BACK (89//)
+Put back
+MSG_RESTORE_THE_BOX_THE_WINDOW (90//)
+Restore the box the window had before its first snap.
+MSG_REPEAT_A_HOTKEY_FOR_A (91//)
+Repeat a hotkey for a third
+MSG_PRESSING_THE_SAME_SIDE_HOTKEY (92//)
+Pressing the same side hotkey again gives the window two thirds of the screen, then one third, then a half again.
+MSG_OPEN (93//)
+Open
+MSG_SELECTOR (94//)
+Selector
+MSG_OPEN_THE_SELECTOR_UNDER_THE (95//)
+Open the selector under the pointer. The same hotkey closes it.
+MSG_PREFERENCES (96//)
+Preferences
+MSG_OPEN_THESE_PREFERENCES_AS_EXCHANGES (97//)
+Open these preferences, as Exchange's Show does. POPKEY works too.
+MSG_DIAGNOSTICS (98//)
+Diagnostics
+MSG_WINDOW_DUMP (99//)
+Window dump
+MSG_PRINT_THE_WINDOWS_AND_DOCK (100//)
+Print the windows and dock decisions in the commodity's output.
+MSG_PREVIEW_FRAME_TEST (101//)
+Preview frame test
+MSG_SHOW_THE_PREVIEW_FRAME_BRIEFLY (102//)
+Show the preview frame briefly, without a drag.
+MSG_NONE (103//)
+none
+MSG_DRAG_WINDOWS_TO_THE_EDGES (104//)
+Drag windows to the edges to tile them
+MSG_WINDOWS_CAN_MOVE_OFF_SCREEN_3 (1001//)
+\"Windows can move off-screen\" is a setting of AmigaOS.\nTo change it, AmigaOS now asks to reset the Workbench\nscreen and names the windows to close first.\n\nClose them and press Retry, or press Cancel:\nthe setting is saved either way, and takes\neffect when the system starts again.
+MSG_WINDOWS_CAN_MOVE_OFF_SCREEN_4 (1002//)
+\"Windows can move off-screen\" is a setting of AmigaOS.\nTo change it, AmigaOS now asks to reset the Workbench\nscreen and names the windows to close first.\n\nClose them and press Retry. With Cancel the\nsetting stays as it was.

@@ -78,12 +78,12 @@ AROS_REPLACES_ARCHIVES = "utility/workbench/edgesnap.x86_64-aros-v11.lha"
 # replaced 3610 and became 3628, the 0.55 one replaced 3628 and became
 # 3653. Before each release, read them off
 # the entries' pages (the fileid= in their links) and set them here.
-AROS_ARCHIVES_FILEID = 3653  # x86_64, 0.55, checked 2026-12-08
+AROS_ARCHIVES_FILEID = 3666  # x86_64, 0.56, checked 2026-12-09
 # The aarch64 entry, new in 0.42, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_ARM = 3654  # aarch64, 0.55, checked 2026-12-08
+AROS_ARCHIVES_FILEID_ARM = 3667  # aarch64, 0.56, checked 2026-12-09
 AROS_REPLACES_ARCHIVES_ARM = "utility/workbench/edgesnap.aarch64-aros.lha"
 # The i386 entry, added to 0.42 on 2026-10-15, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_I386 = 3655  # i386, 0.55, checked 2026-12-08
+AROS_ARCHIVES_FILEID_I386 = 3668  # i386, 0.56, checked 2026-12-09
 AROS_REPLACES_ARCHIVES_I386 = "utility/workbench/edgesnap.i386-aros.lha"
 OUT = os.path.join(ROOT, "build", "channels")
 
@@ -117,24 +117,24 @@ SHORT = "Tile windows by dragging them to an edge"
 
 BODY = [
     ("WHAT IS NEW IN %s" % VERSION, """
-A notification on screen no longer takes room from the windows. On
-MorphOS a MagicBeacon notification, such as the end of a download in
-Wayfarer, sits in a corner of the top edge with the shape of a short
-dock, and while it was there EdgeSnap kept windows below it: a window
-snapped at that moment came out shorter by the height of the
-notification. edgesnap.library 2.28 recognises the windows of the
-notification server, MagicBeacon on MorphOS and Ringhio on AmigaOS 4,
-and never takes them for a dock.
+The preferences window and the commodity now speak Italian, German,
+French and Spanish when the system does, as set in the Locale
+preferences, and English otherwise. The installer puts one catalog per
+language into LOCALE:Catalogs, on MorphOS into MOSSYS:Locale/Catalogs.
+Corrections from people who speak these languages are welcome. The
+preferences window also shows the EdgeSnap logo beside its buttons, and
+the commodity's description in Exchange is no longer cut off. Snapping
+works as in 0.56, and edgesnap.library is still 2.28.
 
-On AmigaOS 4 the installer puts the commodity into
-SYS:Utilities/Commodities with its icon, and asks how it should start:
-with a line in S:User-Startup, as before, or from Workbench's start
-list, in which case it opens the WBStartup preferences at the end for
-you to add it there. A copy left in C: by an older version is stopped
-and removed. In a trial run (the Installer's pretend mode) it now says
-that nothing was installed. On MorphOS and AROS installing works as
-before. Snapping otherwise works as in 0.55, and the SDK follows the
-library to 2.28.
+Since 0.56, a notification on screen no longer takes room from the
+windows: on MorphOS a MagicBeacon notification in a corner of the top
+edge looked like a short dock, and a window snapped while it was there
+came out shorter. edgesnap.library 2.28 never takes the windows of the
+notification server, MagicBeacon on MorphOS and Ringhio on AmigaOS 4,
+for a dock. On AmigaOS 4 the installer puts the commodity into
+SYS:Utilities/Commodities and asks whether it starts from S:User-Startup
+or from Workbench's start list; a copy left in C: by an older version is
+stopped and removed.
 
 Since 0.55, on MorphOS, Expose (Amiga-Tab) shows EdgeSnap with its own
 icon; on MorphOS and AROS the preferences window shows its icon when
@@ -198,7 +198,8 @@ is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
 Version %s is still a beta. I tried the changes on a PowerMac G5 with
-MorphOS 3.21, and under emulation on AmigaOS 4.1 Final Edition Update 3.
+MorphOS 3.21, and under emulation on AmigaOS 4.1 Final Edition Update 3
+and AROS One 1.3.
 The snapping itself is the 0.53 code, tested
 then on a Sam460ex, a PowerMac G5 with MorphOS 3.20 and AROS One 1.3.
 
@@ -245,6 +246,8 @@ a new library takes over at the next boot.
   - Settings live in SYS:Prefs/EdgeSnap, native on each system: ReAction
     on AmigaOS 4, MUI on MorphOS, Zune on AROS. EdgeSnap follows changes
     at once, without being restarted.
+  - The preferences and the commodity follow the language set in the
+    Locale preferences: Italian, German, French, Spanish or English.
   - Exchange enables, disables or removes it, as with any commodity.
   - EdgeSnap QUIT stops it from a Shell or a script.
 """),
@@ -643,12 +646,14 @@ screen edge or corner and it glides into that half or quarter of the
 screen. Two windows side by side share a seam that can be dragged to
 re-balance them. It installs as a commodity that starts with the system.
 MIT licence."""
-MORPHOS_STORAGE_NEW = ("New in %s: a MagicBeacon notification on screen, "
-                       "such as the end of a download in Wayfarer, no "
-                       "longer takes room from the windows: the library "
-                       "(now %s) never takes the notification server's "
-                       "windows for a dock. Snapping otherwise works as "
-                       "in 0.55."
+MORPHOS_STORAGE_NEW = ("New in %s: the preferences window and the "
+                       "commodity speak Italian, German, French and "
+                       "Spanish when the system does, as set in the "
+                       "Locale preferences; the installer puts the "
+                       "catalogs into MOSSYS:Locale/Catalogs. The "
+                       "preferences window also shows the EdgeSnap logo "
+                       "beside its buttons. Snapping works as in 0.56, "
+                       "and the library is still %s."
                        % (VERSION, LIBRARY_VERSION))
 
 
