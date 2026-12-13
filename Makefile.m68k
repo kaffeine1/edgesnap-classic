@@ -11,6 +11,7 @@
 #                     form the lane began with: runs without the library
 #   EdgeSnapPrefs     the preferences window, on GadTools
 #   esnaptest         the third-party client, for the bench
+#   sidebyside        the SDK's worked example (examples/sidebyside.c)
 #   keysend           the bench's hand: keys and mouse from the guest
 #
 # The client headers (inline/edgesnap.h, proto/edgesnap.h) are made
@@ -77,6 +78,7 @@ CX := $(OUT)/EdgeSnap
 CX_STATIC := $(OUT)/EdgeSnap-static
 PREFS := $(OUT)/EdgeSnapPrefs
 ESNAPTEST := $(OUT)/esnaptest
+SIDEBYSIDE := $(OUT)/sidebyside
 KEYSEND := $(OUT)/keysend
 
 FD := library/morphos/edgesnap_lib.fd
@@ -89,8 +91,8 @@ PREFS_SRC := prefs/gadtools/edgesnap_prefs.c prefs/prefs_io.c prefs/support.c \
              prefs/icontrol_offscreen.c core/icontrol.c core/config.c \
              core/engine.c core/zones.c core/panels.c
 
-all: $(LIB) $(CX) $(CX_STATIC) $(PREFS) $(ESNAPTEST) $(KEYSEND) $(FRAMETEST) \
-     $(CXLIST)
+all: $(LIB) $(CX) $(CX_STATIC) $(PREFS) $(ESNAPTEST) $(SIDEBYSIDE) $(KEYSEND) \
+     $(FRAMETEST) $(CXLIST)
 
 # --- the client headers, from the ABI ---------------------------------
 $(SFD): $(FD) $(CLIB)
@@ -137,6 +139,11 @@ $(ESNAPTEST): tools/esnaptest.c $(STUBS) $(HEADERS)
 	@mkdir -p "$(dir $@)"
 	$(CC) $(CFLAGS) $(LDFLAGS) -I"$(GEN)" -o "$@" tools/esnaptest.c
 
+# --- the SDK's example, held to -Werror as the SDK builds it ---------
+$(SIDEBYSIDE): examples/sidebyside.c $(STUBS) $(HEADERS)
+	@mkdir -p "$(dir $@)"
+	$(CC) $(CFLAGS) -Werror $(LDFLAGS) -I"$(GEN)" -o "$@" examples/sidebyside.c
+
 # --- the bench's hand (tools/keysend.c) -------------------------------
 # On clib2, not libnix: libnix's ld dies with a segmentation fault on
 # this one file (not on EdgeSnap), under every flag tried on 2026-09-24,
@@ -162,7 +169,7 @@ $(CXLIST): tools/cxlist.c
 	$(CC) $(KEYSEND_CFLAGS) -o "$@" tools/cxlist.c
 
 clean:
-	rm -f "$(LIB)" "$(CX)" "$(CX_STATIC)" "$(PREFS)" "$(ESNAPTEST)" "$(KEYSEND)" "$(FRAMETEST)" "$(CXLIST)"
+	rm -f "$(LIB)" "$(CX)" "$(CX_STATIC)" "$(PREFS)" "$(ESNAPTEST)" "$(SIDEBYSIDE)" "$(KEYSEND)" "$(FRAMETEST)" "$(CXLIST)"
 	rm -rf "$(GEN)"
 
 .PHONY: all clean

@@ -16,8 +16,9 @@
  * A window moved or sized by hand is not fought over: the next key
  * press finds the seam changed and lays both windows out again.
  *
- * One source for AmigaOS 4, MorphOS and AROS. The calls are the same
- * everywhere; only the way a program reaches a library differs, and
+ * One source for AmigaOS 4, MorphOS, AROS and AmigaOS 3.x on the 68k
+ * (3.0 or later there, for intuition.library 39). The calls are the
+ * same everywhere; only the way a program reaches a library differs, and
  * that is the first block below. Error handling is complete, because
  * the example is also what people copy.
  *
@@ -28,7 +29,10 @@
  *                    examples/sidebyside.c
  *   AROS         gcc -Iinclude/aros -Iinclude -o sidebyside \
  *                    examples/sidebyside.c
- * (on AROS with the system's own gcc, or the cross one of its SDK).
+ * (on AROS with the system's own gcc, or the cross one of its SDK), and
+ * from the top of the classic SDK, whose headers are for the 68k:
+ *   AmigaOS 3.x  m68k-amigaos-gcc -noixemul -Iinclude -o sidebyside \
+ *                    examples/sidebyside.c
  */
 
 #ifndef __USE_INLINE__
@@ -73,12 +77,25 @@ struct Library *EdgeSnapBase;
 #define ES(fn) fn
 struct IntuitionBase *IntuitionBase;
 struct GfxBase *GfxBase;
-#else
+#elif defined(__MORPHOS__)
 #include <ppcinline/edgesnap.h>
 struct Library *EdgeSnapBase;
 #define ES(fn) fn
 struct IntuitionBase *IntuitionBase;
 struct GfxBase *GfxBase;
+#else
+/* AmigaOS 3.x: the proto and inline headers sfdc makes for the 68k */
+#include <proto/edgesnap.h>
+struct Library *EdgeSnapBase;
+#define ES(fn) fn
+struct IntuitionBase *IntuitionBase;
+struct GfxBase *GfxBase;
+/* its OpenWindowTags() takes every tag's data as a ULONG */
+#define TAGPTR(p) ((ULONG)(p))
+#endif
+
+#ifndef TAGPTR
+#define TAGPTR(p) (p)
 #endif
 
 /*
@@ -183,7 +200,7 @@ static struct Window *open_window(struct Screen *scr, const char *title,
 {
     /* Where it opens does not matter: the layout moves it at once. */
     return OpenWindowTags(NULL,
-                          WA_PubScreen, scr,
+                          WA_PubScreen, TAGPTR(scr),
                           WA_Left, 40,
                           WA_Top, 60,
                           WA_Width, 320,
@@ -192,10 +209,10 @@ static struct Window *open_window(struct Screen *scr, const char *title,
                           WA_MinHeight, 60,
                           WA_MaxWidth, ~0,
                           WA_MaxHeight, ~0,
-                          WA_Title, title,
+                          WA_Title, TAGPTR(title),
                           WA_ScreenTitle,
-                              "sidebyside: cursor left/right moves the "
-                              "seam, Esc quits",
+                              TAGPTR("sidebyside: cursor left/right moves "
+                                     "the seam, Esc quits"),
                           WA_Flags, WFLG_DRAGBAR | WFLG_DEPTHGADGET |
                                     WFLG_CLOSEGADGET | WFLG_SIZEGADGET |
                                     WFLG_SMART_REFRESH |

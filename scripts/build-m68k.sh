@@ -11,10 +11,10 @@ cd "$ROOT"
 make -f Makefile.m68k "$@"
 for f in build/m68k/edgesnap.library build/m68k/EdgeSnap \
          build/m68k/EdgeSnap-static build/m68k/EdgeSnapPrefs \
-         build/m68k/esnaptest; do
+         build/m68k/esnaptest build/m68k/sidebyside; do
     file "$f" | grep -q "AmigaOS loadseg" || {
         echo "ERROR: $f is not an AmigaOS executable" >&2
         exit 1
     }
 done
-echo "classic lane: build/m68k/{edgesnap.library,EdgeSnap,EdgeSnap-static,EdgeSnapPrefs,esnaptest}"
+echo "classic lane: build/m68k/{edgesnap.library,EdgeSnap,EdgeSnap-static,EdgeSnapPrefs,esnaptest,sidebyside}"
