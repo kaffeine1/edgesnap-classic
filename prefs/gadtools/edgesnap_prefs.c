@@ -36,16 +36,10 @@
  * not fit is this one window laid out and shown in English, which is
  * known to fit.
  *
- * The EdgeSnap logo stands beside the buttons, as in the other windows:
- * on a screen of 16 colours or more the 16-grey picture of es_logo.h,
- * drawn with the screen's nearest pens (ObtainBestPen, graphics.library
- * 39); on fewer, where those greys would fall onto the window's own,
- * the same picture in black and white (es_logo_68k.h), with the shadow
- * and shine pens every screen has; and in half the rows where the
- * pixels are twice as tall as wide (640x256). It makes the button row
- * taller, so it is there only where the window still fits the screen
- * with it, after the language has had its room: on a 640x200 screen,
- * and before 3.0, the window goes without.
+ * Project/About shows the EdgeSnap logo, larger than in the other
+ * systems' windows, beside the version: laid over the window's
+ * background and dithered to greys the screen gives it, or on a screen
+ * of few colours to its own black, white and grey on a white panel.
  *
  * From a Shell, and from the installer:
  *   EdgeSnapPrefs OFFSCREEN QUERY|ON|OFF [BOOTONLY]
@@ -79,8 +73,6 @@
 #include "edgesnap_version.h"
 #include "edgesnap.h"
 #include "es_locale.h"
-#define ES_LOGO_WANT_PLANAR
-#include "es_logo.h"
 #include "es_logo_68k.h"
 
 static const char es_version_cookie[] __attribute__((used)) =
@@ -207,12 +199,6 @@ struct ESPrefs {
     int frames;
     int page_w, button_y;
     int inner_w, inner_h;
-    int logo;                      /* the logo has its room           */
-    int logo_x, logo_y, logo_h;
-    const unsigned char *logo_body;  /* 16 greys, or NULL: then     */
-    const unsigned char *logo_dark;  /* black and white, in two     */
-    const unsigned char *logo_light; /* masks                       */
-    LONG logo_pen[16];             /* per grey, -1: none              */
 };
 
 struct IntuitionBase *IntuitionBase;
@@ -693,8 +679,8 @@ static int es_fits(struct ESPrefs *p)
 }
 
 /* Whether this screen's pixels are about twice as tall as wide, as in
- * 640x256 and 640x200 without interlace: then the logo has half the
- * rows. From the display database; a mode it does not know is taken
+ * 640x256 and 640x200 without interlace: then the About logo has half
+ * the rows. From the display database; a mode it does not know is taken
  * as square. */
 static int es_tall_pixels(struct ESPrefs *p)
 {
@@ -708,178 +694,6 @@ static int es_tall_pixels(struct ESPrefs *p)
         return 0;
     }
     return di.Resolution.y * 2 > di.Resolution.x * 3;
-}
-
-/* Room for the logo beside the buttons: the row grows to the logo's
- * height, the buttons and the page cycle at its foot, and the window
- * may widen for it. Kept only if the window still fits. The form is
- * chosen here: the rows by the shape of the pixels, the greys or black
- * and white by the colours the screen has. */
-static void es_logo_room(struct ESPrefs *p)
-{
-    int button_w = es_button_w(p);
-    int need_w = ES_PAD * 4 + p->page_w + ES_LOGO_W + button_w * 3 +
-                 ES_GAP * 2;
-    int w = p->inner_w, h = p->inner_h, y = p->button_y;
-    int tall, bw;
-
-    if (GfxBase->LibNode.lib_Version < 39) {
-        return;
-    }
-    tall = es_tall_pixels(p);
-    bw = p->scr->RastPort.BitMap->Depth < 4;
-    p->logo_h = tall ? ES_LOGO_TALL_H : ES_LOGO_H;
-    if (bw) {
-        p->logo_body = NULL;
-        p->logo_dark = tall ? es_logo_tall_bw_dark : es_logo_bw_dark;
-        p->logo_light = tall ? es_logo_tall_bw_light : es_logo_bw_light;
-    } else {
-        p->logo_body = tall ? es_logo_tall_body : es_logo_body;
-        p->logo_dark = p->logo_light = NULL;
-    }
-    if (p->inner_w < need_w) {
-        p->inner_w = need_w;
-    }
-    p->logo_y = p->button_y;
-    if (p->logo_h > p->gadh) {
-        p->button_y += p->logo_h - p->gadh;
-    } else {
-        p->logo_y += p->gadh - p->logo_h;
-    }
-    p->inner_h = p->button_y + p->gadh + ES_PAD;
-    if (!es_fits(p)) {
-        p->inner_w = w;
-        p->inner_h = h;
-        p->button_y = y;
-        return;
-    }
-    p->logo = 1;
-    p->logo_x = p->inner_w - ES_PAD - button_w * 3 - ES_GAP * 2 - ES_PAD -
-                ES_LOGO_W;
-}
-
-/* The colour of one pixel of the grey form: 0 transparent, 1..15 the
- * greys, from interleaved planar rows. */
-static int es_logo_index(struct ESPrefs *p, int x, int y)
-{
-    const int bpr = ((ES_LOGO_W + 15) / 16) * 2;
-    const unsigned char *row = p->logo_body + y * bpr * ES_LOGO_DEPTH;
-    int plane, v = 0;
-
-    for (plane = 0; plane < ES_LOGO_DEPTH; plane++) {
-        if (row[plane * bpr + x / 8] & (0x80 >> (x % 8))) {
-            v |= 1 << plane;
-        }
-    }
-    return v;
-}
-
-/* The nearest pen the screen has for each grey; on a screen with pens
- * to spare, the grey itself. The black and white form needs none. */
-static void es_logo_pens(struct ESPrefs *p)
-{
-    struct ColorMap *cm = p->scr->ViewPort.ColorMap;
-    int i;
-
-    for (i = 0; i < 16; i++) {
-        p->logo_pen[i] = -1;
-    }
-    if (!p->logo || p->logo_body == NULL) {
-        return;
-    }
-    for (i = 1; i < 16; i++) {
-        p->logo_pen[i] = ObtainBestPen(cm, es_logo_colors[i * 3],
-                                       es_logo_colors[i * 3 + 1],
-                                       es_logo_colors[i * 3 + 2],
-                                       OBP_Precision, PRECISION_IMAGE,
-                                       TAG_DONE);
-    }
-}
-
-static void es_logo_free(struct ESPrefs *p)
-{
-    struct ColorMap *cm = p->scr->ViewPort.ColorMap;
-    int i;
-
-    for (i = 1; i < 16; i++) {
-        if (p->logo_pen[i] != -1) {
-            ReleasePen(cm, (ULONG)p->logo_pen[i]);
-            p->logo_pen[i] = -1;
-        }
-    }
-}
-
-/* One horizontal run of the logo in the pen already set. */
-static void es_logo_run(struct ESPrefs *p, int x0, int x1, int y)
-{
-    RectFill(p->win->RPort, p->bl + p->logo_x + x0, p->bt + p->logo_y + y,
-             p->bl + p->logo_x + x1 - 1, p->bt + p->logo_y + y);
-}
-
-/* The black and white form: each mask in runs, with its pen. */
-static void es_draw_logo_bw(struct ESPrefs *p)
-{
-    struct RastPort *rp = p->win->RPort;
-    const unsigned char *mask[2];
-    UWORD pen[2];
-    int m, x, y;
-
-    mask[0] = p->logo_dark;
-    mask[1] = p->logo_light;
-    pen[0] = p->dri->dri_Pens[SHADOWPEN];
-    pen[1] = p->dri->dri_Pens[SHINEPEN];
-    for (m = 0; m < 2; m++) {
-        SetAPen(rp, pen[m]);
-        for (y = 0; y < p->logo_h; y++) {
-            const unsigned char *row = mask[m] + y * ES_LOGO_BW_BPR;
-
-            x = 0;
-            while (x < ES_LOGO_W) {
-                int end;
-
-                if (!(row[x / 8] & (0x80 >> (x % 8)))) {
-                    x++;
-                    continue;
-                }
-                end = x + 1;
-                while (end < ES_LOGO_W &&
-                       (row[end / 8] & (0x80 >> (end % 8)))) {
-                    end++;
-                }
-                es_logo_run(p, x, end, y);
-                x = end;
-            }
-        }
-    }
-}
-
-/* Row by row, a run of one colour at a time. */
-static void es_draw_logo(struct ESPrefs *p)
-{
-    int x, y;
-
-    if (!p->logo) {
-        return;
-    }
-    if (p->logo_body == NULL) {
-        es_draw_logo_bw(p);
-        return;
-    }
-    for (y = 0; y < p->logo_h; y++) {
-        x = 0;
-        while (x < ES_LOGO_W) {
-            int v = es_logo_index(p, x, y), end = x + 1;
-
-            while (end < ES_LOGO_W && es_logo_index(p, end, y) == v) {
-                end++;
-            }
-            if (v != 0 && p->logo_pen[v] != -1) {
-                SetAPen(p->win->RPort, (ULONG)p->logo_pen[v]);
-                es_logo_run(p, x, end, y);
-            }
-            x = end;
-        }
-    }
 }
 
 /* ---------------------------------------------------------- gadgets */
@@ -1177,7 +991,6 @@ static void es_draw_frames(struct ESPrefs *p)
         it.NextText = NULL;
         PrintIText(rp, &it, x + ES_PAD + 2, y + 2);
     }
-    es_draw_logo(p);
 }
 
 /* ----------------------------------------------------------- values */
@@ -1317,7 +1130,9 @@ static void es_menu_pick(struct ESPrefs *p, UWORD code)
     }
 }
 
-static void es_about(struct ESPrefs *p)
+/* The same text in a requester: where graphics.library is older than
+ * 39 or the About window will not open. */
+static void es_about_text(struct ESPrefs *p)
 {
     struct EasyStruct es;
     const char *licence = es_t(ES_N("MIT licence"));
@@ -1335,6 +1150,354 @@ static void es_about(struct ESPrefs *p)
                                  "(c) 2026 Michele Dipace, %s\n\n%s");
     es.es_GadgetFormat = (UBYTE *)es_t(ES_N("OK"));
     EasyRequestArgs(p->win, &es, NULL, args);
+}
+
+/*
+ * The About window: the logo, and beside it the version, the licence
+ * and the repository, with an OK button. The logo is laid over its
+ * backdrop with its coverage and dithered on the grey (Floyd-Steinberg)
+ * to the pens it has: greys from ObtainBestPen where the screen has 16
+ * colours or more; on fewer the screen's own shadow, shine and
+ * background pens, on a panel of shine, since there the light grey of
+ * the mug would fall onto the window's grey.
+ */
+#define ES_ABOUT_GREYS 32
+#define ES_ABOUT_PAD   8
+#define ES_ABOUT_LINES 4
+
+struct ESAbout {
+    struct Window *win;
+    struct Gadget *glist;
+    int few, tall, logo_h;
+    int box_x, box_y, box_w, box_h;    /* the logo, with its panel     */
+    int text_x, text_y, line_h;
+    char licence_line[96];
+    const char *line[ES_ABOUT_LINES];
+    LONG back;                         /* the backdrop's pen           */
+    int back_lum;
+    int n;                             /* the dithering pens           */
+    LONG pen[ES_ABOUT_GREYS];
+    int lum[ES_ABOUT_GREYS];
+    int obtained[ES_ABOUT_GREYS];
+    UBYTE nearest[256];                /* grey -> index into pen[]     */
+};
+
+static int es_pen_lum(struct ColorMap *cm, ULONG pen)
+{
+    ULONG rgb[3];
+
+    GetRGB32(cm, pen, 1, rgb);
+    return (int)(((rgb[0] >> 24) * 299 + (rgb[1] >> 24) * 587 +
+                  (rgb[2] >> 24) * 114 + 500) / 1000);
+}
+
+static void es_about_add(struct ESAbout *ab, struct ColorMap *cm, LONG pen,
+                         int obtained)
+{
+    if (pen < 0) {
+        return;
+    }
+    if (ab->n >= ES_ABOUT_GREYS) {
+        if (obtained) {
+            ReleasePen(cm, (ULONG)pen);
+        }
+        return;
+    }
+    ab->pen[ab->n] = pen;
+    ab->lum[ab->n] = es_pen_lum(cm, (ULONG)pen);
+    ab->obtained[ab->n] = obtained;
+    ab->n++;
+}
+
+static void es_about_pens(struct ESPrefs *p, struct ESAbout *ab)
+{
+    struct ColorMap *cm = p->scr->ViewPort.ColorMap;
+    ULONG depth = GetBitMapAttr(p->scr->RastPort.BitMap, BMA_DEPTH);
+    int i, k;
+
+    ab->n = 0;
+    ab->few = depth < 4;
+    ab->back = p->dri->dri_Pens[ab->few ? SHINEPEN : BACKGROUNDPEN];
+    ab->back_lum = es_pen_lum(cm, (ULONG)ab->back);
+    if (ab->few) {
+        es_about_add(ab, cm, p->dri->dri_Pens[SHADOWPEN], 0);
+        es_about_add(ab, cm, p->dri->dri_Pens[SHINEPEN], 0);
+        es_about_add(ab, cm, p->dri->dri_Pens[BACKGROUNDPEN], 0);
+    } else {
+        int greys = depth >= 8 ? ES_ABOUT_GREYS : 16;
+
+        for (i = 0; i < greys; i++) {
+            ULONG v = (ULONG)(i * 255 / (greys - 1)) * 0x01010101UL;
+
+            es_about_add(ab, cm, ObtainBestPen(cm, v, v, v,
+                                               OBP_Precision, PRECISION_IMAGE,
+                                               TAG_DONE), 1);
+        }
+    }
+    for (k = 0; k < 256; k++) {
+        int best = 0, best_d = 256;
+
+        for (i = 0; i < ab->n; i++) {
+            int d = ab->lum[i] - k;
+
+            if (d < 0) {
+                d = -d;
+            }
+            if (d < best_d) {
+                best = i;
+                best_d = d;
+            }
+        }
+        ab->nearest[k] = (UBYTE)best;
+    }
+}
+
+static void es_about_free_pens(struct ESPrefs *p, struct ESAbout *ab)
+{
+    int i;
+
+    for (i = 0; i < ab->n; i++) {
+        if (ab->obtained[i]) {
+            ReleasePen(p->scr->ViewPort.ColorMap, (ULONG)ab->pen[i]);
+        }
+    }
+    ab->n = 0;
+}
+
+/* The logo, row by row: each pixel laid over the backdrop's grey, its
+ * error carried on to the pixels after it, and the row drawn in runs
+ * of one pen. */
+static void es_about_draw_logo(struct ESPrefs *p, struct ESAbout *ab)
+{
+    struct RastPort *rp = ab->win->RPort;
+    const unsigned char *src = ab->tall ? es_about_logo_tall : es_about_logo;
+    int err[2][ES_ABOUT_LOGO_W + 2];
+    LONG row[ES_ABOUT_LOGO_W];
+    int x0 = p->bl + ab->box_x + (ab->box_w - ES_ABOUT_LOGO_W) / 2;
+    int y0 = p->bt + ab->box_y + (ab->box_h - ab->logo_h) / 2;
+    int x, y, cur = 0;
+
+    if (ab->few) {
+        SetAPen(rp, (ULONG)ab->back);
+        RectFill(rp, p->bl + ab->box_x, p->bt + ab->box_y,
+                 p->bl + ab->box_x + ab->box_w - 1,
+                 p->bt + ab->box_y + ab->box_h - 1);
+        DrawBevelBox(rp, p->bl + ab->box_x, p->bt + ab->box_y,
+                     ab->box_w, ab->box_h,
+                     GT_VisualInfo, (ESTagData)p->vi,
+                     GTBB_Recessed, TRUE,
+                     TAG_DONE);
+    }
+    memset(err, 0, sizeof(err));
+    for (y = 0; y < ab->logo_h; y++) {
+        int nxt = 1 - cur;
+
+        memset(err[nxt], 0, sizeof(err[nxt]));
+        for (x = 0; x < ES_ABOUT_LOGO_W; x++) {
+            const unsigned char *px = src + (y * ES_ABOUT_LOGO_W + x) * 2;
+            int a = px[1], v, i, e;
+
+            if (a == 0) {
+                row[x] = ab->back;
+                continue;
+            }
+            v = (px[0] * a + ab->back_lum * (255 - a) + 127) / 255 +
+                err[cur][x + 1];
+            if (v < 0) {
+                v = 0;
+            } else if (v > 255) {
+                v = 255;
+            }
+            i = ab->nearest[v];
+            row[x] = ab->pen[i];
+            e = v - ab->lum[i];
+            err[cur][x + 2] += e * 7 / 16;
+            err[nxt][x] += e * 3 / 16;
+            err[nxt][x + 1] += e * 5 / 16;
+            err[nxt][x + 2] += e / 16;
+        }
+        x = 0;
+        while (x < ES_ABOUT_LOGO_W) {
+            int end = x + 1;
+
+            while (end < ES_ABOUT_LOGO_W && row[end] == row[x]) {
+                end++;
+            }
+            if (!ab->few || row[x] != ab->back) {
+                SetAPen(rp, (ULONG)row[x]);
+                RectFill(rp, x0 + x, y0 + y, x0 + end - 1, y0 + y);
+            }
+            x = end;
+        }
+        cur = nxt;
+    }
+}
+
+static void es_about_draw(struct ESPrefs *p, struct ESAbout *ab)
+{
+    int i;
+
+    es_about_draw_logo(p, ab);
+    for (i = 0; i < ES_ABOUT_LINES; i++) {
+        struct IntuiText it;
+
+        /* through Intuition, as the frame titles: see es_draw_frames */
+        it.FrontPen = (UBYTE)p->dri->dri_Pens[i == 0 ? HIGHLIGHTTEXTPEN :
+                                                       TEXTPEN];
+        it.BackPen = 0;
+        it.DrawMode = JAM1;
+        it.LeftEdge = 0;
+        it.TopEdge = 0;
+        it.ITextFont = NULL;
+        it.IText = (UBYTE *)ab->line[i];
+        it.NextText = NULL;
+        PrintIText(ab->win->RPort, &it, p->bl + ab->text_x,
+                   p->bt + ab->text_y + i * ab->line_h);
+    }
+}
+
+/* The window's size and places; 0 when it would not fit the screen. */
+static int es_about_layout(struct ESPrefs *p, struct ESAbout *ab,
+                           int *inner_w, int *inner_h, int *button_w)
+{
+    int text_w = 0, text_h, top, i;
+
+    ab->tall = es_tall_pixels(p);
+    ab->logo_h = ab->tall ? ES_ABOUT_LOGO_TALL_H : ES_ABOUT_LOGO_H;
+    strncpy(ab->licence_line, "(c) 2026 Michele Dipace, ",
+            sizeof(ab->licence_line) - 1);
+    strncat(ab->licence_line, es_t(ES_N("MIT licence")),
+            sizeof(ab->licence_line) - strlen(ab->licence_line) - 1);
+    ab->line[0] = "EdgeSnap " ES_VERSION_LABEL " (" ES_VERSION_DATE ")";
+    ab->line[1] = ab->licence_line;
+    ab->line[2] = "";
+    ab->line[3] = ES_CLASSIC_REPO_URL;
+    for (i = 0; i < ES_ABOUT_LINES; i++) {
+        int w = es_text_w(p, ab->line[i]);
+
+        if (w > text_w) {
+            text_w = w;
+        }
+    }
+    ab->line_h = p->fh + 2;
+    text_h = ES_ABOUT_LINES * ab->line_h;
+    ab->box_w = ES_ABOUT_LOGO_W + (ab->few ? 12 : 0);
+    ab->box_h = ab->logo_h + (ab->few ? 6 : 0);
+    ab->box_x = ES_ABOUT_PAD;
+    top = ES_ABOUT_PAD;
+    ab->box_y = top + (text_h > ab->box_h ? (text_h - ab->box_h) / 2 : 0);
+    ab->text_x = ab->box_x + ab->box_w + ES_ABOUT_PAD * 2;
+    ab->text_y = top + (ab->box_h > text_h ? (ab->box_h - text_h) / 2 : 0);
+    *button_w = es_text_w(p, es_t(ES_N("OK"))) + 32;
+    *inner_w = ab->text_x + text_w + ES_ABOUT_PAD;
+    *inner_h = top + (ab->box_h > text_h ? ab->box_h : text_h) +
+               ES_ABOUT_PAD + p->gadh + ES_ABOUT_PAD;
+    return p->bl + *inner_w + p->scr->WBorRight <= p->scr->Width &&
+           p->bt + *inner_h + p->scr->WBorBottom <= p->scr->Height;
+}
+
+static void es_about(struct ESPrefs *p)
+{
+    static struct ESAbout ab;
+    struct Requester block;
+    struct Gadget *gad;
+    int inner_w, inner_h, button_w, left, top, done = 0, blocked;
+
+    if (GfxBase->LibNode.lib_Version < 39) {
+        es_about_text(p);
+        return;
+    }
+    memset(&ab, 0, sizeof(ab));
+    es_about_pens(p, &ab);
+    if (!es_about_layout(p, &ab, &inner_w, &inner_h, &button_w)) {
+        es_about_free_pens(p, &ab);
+        es_about_text(p);
+        return;
+    }
+    gad = CreateContext(&ab.glist);
+    if (gad != NULL) {
+        gad = es_button(p, gad, es_t(ES_N("OK")), ES_ID_SAVE,
+                        inner_w - ES_ABOUT_PAD - button_w,
+                        inner_h - ES_ABOUT_PAD - p->gadh, button_w);
+    }
+    /* over the middle of the preferences window, on the screen */
+    left = p->win->LeftEdge + (p->win->Width - (p->bl + inner_w +
+                                                p->scr->WBorRight)) / 2;
+    top = p->win->TopEdge + (p->win->Height - (p->bt + inner_h +
+                                               p->scr->WBorBottom)) / 2;
+    if (left < 0) {
+        left = 0;
+    }
+    if (top < p->scr->BarHeight + 1) {
+        top = p->scr->BarHeight + 1;
+    }
+    ab.win = gad == NULL ? NULL :
+        OpenWindowTags(NULL,
+                       WA_PubScreen, (ESTagData)p->scr,
+                       WA_Title, (ESTagData)es_t(ES_N("About EdgeSnap Preferences")),
+                       WA_InnerWidth, inner_w,
+                       WA_InnerHeight, inner_h,
+                       WA_Left, left,
+                       WA_Top, top,
+                       WA_Gadgets, (ESTagData)ab.glist,
+                       WA_AutoAdjust, TRUE,
+                       WA_DragBar, TRUE,
+                       WA_DepthGadget, TRUE,
+                       WA_CloseGadget, TRUE,
+                       WA_Activate, TRUE,
+                       WA_SmartRefresh, TRUE,
+                       WA_IDCMP, IDCMP_CLOSEWINDOW | IDCMP_REFRESHWINDOW |
+                                 IDCMP_VANILLAKEY | BUTTONIDCMP,
+                       TAG_DONE);
+    if (ab.win == NULL) {
+        if (ab.glist != NULL) {
+            FreeGadgets(ab.glist);
+        }
+        es_about_free_pens(p, &ab);
+        es_about_text(p);
+        return;
+    }
+    /* the preferences wait, as behind a requester */
+    InitRequester(&block);
+    blocked = Request(&block, p->win);
+    SetWindowPointer(p->win, WA_BusyPointer, TRUE, TAG_DONE);
+    GT_RefreshWindow(ab.win, NULL);
+    es_about_draw(p, &ab);
+    while (!done) {
+        struct IntuiMessage *msg;
+
+        WaitPort(ab.win->UserPort);
+        while ((msg = GT_GetIMsg(ab.win->UserPort)) != NULL) {
+            switch (msg->Class) {
+            case IDCMP_CLOSEWINDOW:
+            case IDCMP_GADGETUP:
+                done = 1;
+                break;
+            case IDCMP_VANILLAKEY:
+                if (msg->Code == 13 || msg->Code == 27) {
+                    done = 1;
+                }
+                break;
+            case IDCMP_REFRESHWINDOW:
+                GT_BeginRefresh(ab.win);
+                es_about_draw(p, &ab);
+                GT_EndRefresh(ab.win, TRUE);
+                break;
+            default:
+                break;
+            }
+            GT_ReplyIMsg(msg);
+        }
+    }
+    CloseWindow(ab.win);
+    ab.win = NULL;
+    FreeGadgets(ab.glist);
+    ab.glist = NULL;
+    es_about_free_pens(p, &ab);
+    SetWindowPointer(p->win, TAG_DONE);
+    if (blocked) {
+        EndRequest(&block, p->win);
+    }
 }
 
 /* The two links, each with a button that puts it on the clipboard. */
@@ -1598,7 +1761,6 @@ static int es_run(struct ESPrefs *p)
                p->inner_w, p->inner_h);
         return RETURN_FAIL;
     }
-    es_logo_pens(p);
     /* Without its menu the window still does its job. */
     for (i = 0; es_menu[i].nm_Type != NM_END; i++) {
         if (es_menu[i].nm_Label != NM_BARLABEL) {
@@ -1669,7 +1831,6 @@ static int es_run(struct ESPrefs *p)
     }
     CloseWindow(p->win);
     p->win = NULL;
-    es_logo_free(p);
     return rc;
 }
 
@@ -1826,7 +1987,6 @@ int main(int argc, char **argv)
         p.inner_w = p.inner_h = p.button_y = p.page_w = 0;
         es_size(&p);
     }
-    es_logo_room(&p);
     if (!es_build(&p)) {
         printf("EdgeSnapPrefs: the gadgets would not build\n");
         goto out;
