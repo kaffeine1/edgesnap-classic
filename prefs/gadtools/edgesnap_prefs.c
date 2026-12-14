@@ -29,9 +29,12 @@
  *
  * The texts come in the user's language from edgesnap.catalog, as in
  * the other windows (es_locale.h). The layout is measured with them, so
- * a longer language makes a wider window; when that window would not
- * fit the screen (German at 640x256, say), this one window is laid out
- * and shown in English instead, which is known to fit.
+ * a longer language makes a wider window. When that window would not
+ * fit the screen (Italian or German at 640x256 with topaz 8), a page
+ * too wide for it becomes two pages in the cycle, one for each of its
+ * columns: "Snapping 1/2" and "Snapping 2/2". Only where even that does
+ * not fit is this one window laid out and shown in English, which is
+ * known to fit.
  *
  * The EdgeSnap logo stands beside the buttons, as in the other windows:
  * on a screen of 16 colours or more the 16-grey picture of es_logo.h,
@@ -87,6 +90,7 @@ static const char es_version_cookie[] __attribute__((used)) =
 #define ES_MAX_SETTINGS 48
 #define ES_ZONE_COUNT   7
 #define ES_MAX_GROUPS   8
+#define ES_MAX_VIEWS    (ES_MAX_SETTINGS * 2)
 
 /* The zones in the order a person reads them, as in the other two
  * windows: the halves, then the corners, then the whole screen. Two
@@ -174,9 +178,15 @@ struct ESPrefs {
     int off_was, off_now;          /* windows can move off-screen     */
     const ESSetting *table;
     int count;
-    char *page_name[ES_MAX_SETTINGS + 1];   /* as shown, for the cycle */
-    int page_first[ES_MAX_SETTINGS + 1];
-    int pages, page, next_page;
+    int page_first[ES_MAX_SETTINGS + 1];    /* the table's pages      */
+    int tpages;
+    /* What the cycle shows: a page of the table, or one of its two
+     * columns where the page would not fit the screen across. */
+    int view_page[ES_MAX_VIEWS];
+    int view_part[ES_MAX_VIEWS];   /* -1: the whole page; 0, 1: a column */
+    char view_name[ES_MAX_VIEWS][48];
+    char *page_name[ES_MAX_VIEWS + 1];      /* as shown, for the cycle */
+    int pages, page, next_page;    /* in views */
     int action;                   /* acted on after messages are replied */
     int menu_about, menu_support; /* the same, for the Project menu      */
     struct Menu *menu;
@@ -352,15 +362,26 @@ static const char es_off_group[] = "AmigaOS";
 static char es_off_label[64];      /* the label as shown, with its colon */
 
 /* The texts that are built rather than shown as they are: the page
- * names of the cycle and AmigaOS's row. Again when es_english is set. */
+ * names of the cycle, a column of a page with its number, and
+ * AmigaOS's row. Again when the views or es_english change. */
 static void es_texts(struct ESPrefs *p)
 {
-    int page;
+    int v;
 
-    for (page = 0; page < p->pages; page++) {
-        p->page_name[page] =
-            (char *)es_t(p->table[p->page_first[page]].page);
+    for (v = 0; v < p->pages; v++) {
+        const char *name = es_t(p->table[p->page_first[p->view_page[v]]].page);
+        char *d = p->view_name[v];
+
+        if (p->view_part[v] < 0) {
+            p->page_name[v] = (char *)name;
+            continue;
+        }
+        strncpy(d, name, sizeof(p->view_name[v]) - 5);
+        d[sizeof(p->view_name[v]) - 5] = '\0';
+        strcat(d, p->view_part[v] == 0 ? " 1/2" : " 2/2");
+        p->page_name[v] = d;
     }
+    p->page_name[p->pages] = NULL;
     strncpy(es_off_label, es_t(ES_N("Windows can move off-screen")),
             sizeof(es_off_label) - 2);
     es_off_label[sizeof(es_off_label) - 2] = '\0';
@@ -558,15 +579,81 @@ static void es_across(struct ESPrefs *p, struct ESGroup *g, int n,
     }
 }
 
-static int es_layout(struct ESPrefs *p, int page, struct ESGroup *g,
+/* The groups of one view and the room they take. A column of a page
+ * shown alone keeps the groups it has in the page, one under another. */
+static int es_layout(struct ESPrefs *p, int view, struct ESGroup *g,
                       int *col_w, int *height)
 {
-    int n = es_measure(p, page, g, ES_MAX_GROUPS);
+    int part = p->view_part[view];
+    int n = es_measure(p, p->view_page[view], g, ES_MAX_GROUPS);
+    int i, m = 0;
 
     es_columns(g, n);
-    es_extent(g, n, col_w, height);
-    es_across(p, g, n, col_w, height);
-    return n;
+    if (part < 0) {
+        es_extent(g, n, col_w, height);
+        es_across(p, g, n, col_w, height);
+        return n;
+    }
+    for (i = 0; i < n; i++) {
+        if (g[i].col == part) {
+            g[m] = g[i];
+            g[m].col = 0;
+            m++;
+        }
+    }
+    es_extent(g, m, col_w, height);
+    return m;
+}
+
+/* The pages the cycle shows. With split, a page wider than the screen
+ * leaves room for becomes two, one for each of its columns. */
+static void es_views(struct ESPrefs *p, int split)
+{
+    struct ESGroup g[ES_MAX_GROUPS];
+    int room = p->scr->Width - p->bl - p->scr->WBorRight;
+    int page;
+
+    p->pages = 0;
+    for (page = 0; page < p->tpages; page++) {
+        int col_w[2], height, v = p->pages;
+
+        p->view_page[v] = page;
+        p->view_part[v] = -1;
+        p->pages++;
+        if (!split) {
+            continue;
+        }
+        es_layout(p, v, g, col_w, &height);
+        if (col_w[1] > 0 && col_w[0] + col_w[1] + ES_PAD * 3 > room) {
+            p->view_part[v] = 0;
+            p->view_page[v + 1] = page;
+            p->view_part[v + 1] = 1;
+            p->pages++;
+        }
+    }
+    p->page = p->next_page = 0;
+}
+
+/* Whether the view shows the table's row index. */
+static int es_view_has(struct ESPrefs *p, int view, int index)
+{
+    struct ESGroup g[ES_MAX_GROUPS];
+    int page = p->view_page[view];
+    int col_w[2], height, n, i;
+
+    if (index < p->page_first[page] || index >= p->page_first[page + 1]) {
+        return 0;
+    }
+    if (p->view_part[view] < 0) {
+        return 1;
+    }
+    n = es_layout(p, view, g, col_w, &height);
+    for (i = 0; i < n; i++) {
+        if (g[i].first >= 0 && index >= g[i].first && index <= g[i].last) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* One size for all pages: no asynchronous resize, and the buttons do
@@ -580,7 +667,7 @@ static void es_size(struct ESPrefs *p)
         int col_w[2], height, width, cycle_w;
 
         es_layout(p, page, g, col_w, &height);
-        width = col_w[0] + col_w[1] + ES_PAD * 3;
+        width = col_w[0] + col_w[1] + ES_PAD * (col_w[1] > 0 ? 3 : 2);
         if (width > p->inner_w) {
             p->inner_w = width;
         }
@@ -1127,9 +1214,12 @@ static int es_typed_number(struct Gadget *gad, int fallback)
 
 static void es_collect(struct ESPrefs *p)
 {
+    int page = p->view_page[p->page];
     int i, k;
 
-    for (i = p->page_first[p->page]; i < p->page_first[p->page + 1]; i++) {
+    /* the whole table page: a column shown alone leaves the other's
+     * values as they are, and the zones as their boxes last said */
+    for (i = p->page_first[page]; i < p->page_first[page + 1]; i++) {
         const ESSetting *s = &p->table[i];
 
         if (s->kind == ES_SET_KEY) {
@@ -1377,7 +1467,7 @@ static int es_key_error(struct ESPrefs *p, int bad, int duplicate,
     int page;
 
     for (page = 0; page < p->pages; page++) {
-        if (bad >= p->page_first[page] && bad < p->page_first[page + 1]) {
+        if (es_view_has(p, page, bad)) {
             if (!es_show_page(p, page)) {
                 return 0;
             }
@@ -1673,7 +1763,7 @@ int main(int argc, char **argv)
     }
     for (i = 0; i < p.count; i++) {
         if (i == 0 || !es_same_group(p.table[i].page, p.table[i - 1].page)) {
-            p.page_first[p.pages++] = i;
+            p.page_first[p.tpages++] = i;
         }
         p.value[i] = es_setting_value(&p.cfg, i);
         if (p.table[i].kind == ES_SET_KEY) {
@@ -1682,8 +1772,7 @@ int main(int argc, char **argv)
             p.key_text[i][ES_HOTKEY_SIZE - 1] = '\0';
         }
     }
-    p.page_name[p.pages] = NULL;
-    p.page_first[p.pages] = p.count;
+    p.page_first[p.tpages] = p.count;
     p.focus = -1;
     p.scr = LockPubScreen(NULL);
     if (p.scr == NULL) {
@@ -1716,14 +1805,23 @@ int main(int argc, char **argv)
     p.bt = p.scr->WBorTop + p.scr->Font->ta_YSize + 1;
 
     es_locale_open();
+    es_views(&p, 0);
     es_texts(&p);
     es_size(&p);
+    if (!es_fits(&p)) {
+        /* a page too wide: its two columns as two pages */
+        es_views(&p, 1);
+        es_texts(&p);
+        p.inner_w = p.inner_h = p.button_y = p.page_w = 0;
+        es_size(&p);
+    }
     if (!es_fits(&p)) {
         /* said in a Shell only: Workbench has nowhere to show it */
         printf("EdgeSnapPrefs: in this language the window would be "
                "%dx%d inside, more than the screen: English instead\n",
                p.inner_w, p.inner_h);
         es_english = 1;
+        es_views(&p, 0);
         es_texts(&p);
         p.inner_w = p.inner_h = p.button_y = p.page_w = 0;
         es_size(&p);

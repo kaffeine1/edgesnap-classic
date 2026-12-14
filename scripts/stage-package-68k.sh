@@ -135,10 +135,10 @@ version and what you did.
 Since 0.54: the preferences window and the commodity speak Italian,
 German, French and Spanish when the system does, as set in the Locale
 preferences, and English otherwise; the installer puts one catalog per
-language into LOCALE:Catalogs. Where the translated window would not
-fit the screen, as Italian and German do not on 640x256 with topaz 8,
-the preferences come up in English instead, and the commodity keeps
-the language. The preferences window also shows the EdgeSnap logo
+language into LOCALE:Catalogs. Where a translated page would be wider
+than the screen, as with Italian and German on 640x256 with topaz 8,
+the preferences show it as two pages, one for each of its columns.
+The preferences window also shows the EdgeSnap logo
 beside its buttons. Snapping works as in 0.54; edgesnap.library is
 2.30, a number that only stays above the other systems' library.
 For programmers there is now a classic SDK, in an archive of its own:

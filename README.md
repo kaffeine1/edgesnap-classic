@@ -51,10 +51,11 @@ If you prefer a one-time contribution, you can [support my work on Ko-fi](https:
 - A preferences window in `SYS:Prefs`. The same settings work as icon
   tooltypes, in `ENVARC:EdgeSnap.prefs` and as Shell arguments.
 - Italian, German, French and Spanish, from the Locale preferences,
-  through catalogs in `LOCALE:Catalogs`. On a screen too narrow for the
-  translated preferences window (Italian and German at 640x256 with
-  topaz 8) the window comes up in English; the commodity keeps the
-  language.
+  through catalogs in `LOCALE:Catalogs`. On a screen too narrow for a
+  translated page of the preferences (Italian and German at 640x256
+  with topaz 8) that page comes as two, one for each of its columns;
+  only where even that does not fit does the window come up in
+  English.
 
 `EdgeSnap.guide`, in the package, documents all of it. For programs
 that use `edgesnap.library` there is a classic SDK on Aminet

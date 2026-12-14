@@ -87,8 +87,10 @@ other language gets English. Each translation is one
 @{b}edgesnap.catalog@{ub}, in the drawer of LOCALE:Catalogs that
 AmigaOS has for that language: italiano, deutsch, fran\xe7ais,
 espa\xf1ol. The settings window is laid out for the texts it shows:
-where a language would make it larger than the screen, as Italian and
-German do on a screen 640 pixels wide, it comes up in English instead;
+where a language would make a page wider than the screen, as Italian
+and German do on a screen 640 pixels wide, that page comes as two in
+the list of pages, "1/2" and "2/2", one for each of its columns. Only
+where even then the window would not fit does it come up in English;
 the commodity and its requesters stay in the language. After an update of EdgeSnap a text that changed can
 stay in English until the next restart, because the system keeps the
 catalog it read before in memory.
