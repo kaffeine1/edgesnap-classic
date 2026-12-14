@@ -138,8 +138,9 @@ preferences, and English otherwise; the installer puts one catalog per
 language into LOCALE:Catalogs. Where a translated page would be wider
 than the screen, as with Italian and German on 640x256 with topaz 8,
 the preferences show it as two pages, one for each of its columns.
-Project/About in the preferences shows the EdgeSnap logo. Snapping works as in 0.54; edgesnap.library is
-2.30, a number that only stays above the other systems' library.
+Project/About in the preferences shows the EdgeSnap logo. Snapping
+works as in 0.54; edgesnap.library is 2.30, a number that only stays
+above the other systems' library.
 For programmers there is now a classic SDK, in an archive of its own:
 dev/misc/edgesnap-sdk.m68k-amigaos.lha.
 
