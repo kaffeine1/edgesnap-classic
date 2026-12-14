@@ -986,7 +986,10 @@ static void es_draw_frames(struct ESPrefs *p)
         it.DrawMode = JAM1;
         it.LeftEdge = 0;
         it.TopEdge = 0;
-        it.ITextFont = NULL;          /* the window's font, as before */
+        /* the screen's font, as the gadgets and the room measured for
+         * the title: the window's own is the system's default font,
+         * a wider fixed one on AmiKit */
+        it.ITextFont = &p->ta;
         it.IText = (UBYTE *)f->title;
         it.NextText = NULL;
         PrintIText(rp, &it, x + ES_PAD + 2, y + 2);
@@ -1341,14 +1344,17 @@ static void es_about_draw(struct ESPrefs *p, struct ESAbout *ab)
     for (i = 0; i < ES_ABOUT_LINES; i++) {
         struct IntuiText it;
 
-        /* through Intuition, as the frame titles: see es_draw_frames */
+        /* through Intuition, as the frame titles (see es_draw_frames),
+         * but in the screen's font, the one the lines were measured
+         * with: a window's own is the system's default font, which on
+         * AmiKit is a wider fixed one, and the lines ran out of it */
         it.FrontPen = (UBYTE)p->dri->dri_Pens[i == 0 ? HIGHLIGHTTEXTPEN :
                                                        TEXTPEN];
         it.BackPen = 0;
         it.DrawMode = JAM1;
         it.LeftEdge = 0;
         it.TopEdge = 0;
-        it.ITextFont = NULL;
+        it.ITextFont = &p->ta;
         it.IText = (UBYTE *)ab->line[i];
         it.NextText = NULL;
         PrintIText(ab->win->RPort, &it, p->bl + ab->text_x,
