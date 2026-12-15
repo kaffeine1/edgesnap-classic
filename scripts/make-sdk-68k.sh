@@ -158,11 +158,20 @@ rm -rf "$check"
 echo "verified: $(basename "$OUT") unpacks byte for byte"
 
 # Aminet wants the readme beside the archive, under the same name: the
-# copies for the upload, named as the classic EdgeSnap package is.
+# copies for the upload. Every name there, the readme's too, is 30
+# characters at most: edgesnap-sdk.m68k-amigaos.readme was 32, and
+# Aminet renamed the 0.6 upload to the name used here.
 CH="$ROOT/build/channels-68k/aminet-sdk"
+AMINET=edgesnap-sdk.m68k-amiga
+for f in "$AMINET.lha" "$AMINET.readme"; do
+    if [ ${#f} -gt 30 ]; then
+        echo "ERROR: $f is longer than Aminet's 30 characters" >&2
+        exit 1
+    fi
+done
 rm -rf "$CH"
 mkdir -p "$CH"
-cp "$OUT" "$CH/edgesnap-sdk.m68k-amigaos.lha"
-cp "$SDK/$NAME.readme" "$CH/edgesnap-sdk.m68k-amigaos.readme"
-echo "aminet-sdk: build/channels-68k/aminet-sdk/edgesnap-sdk.m68k-amigaos.lha + .readme (dev/misc)"
+cp "$OUT" "$CH/$AMINET.lha"
+cp "$SDK/$NAME.readme" "$CH/$AMINET.readme"
+echo "aminet-sdk: build/channels-68k/aminet-sdk/$AMINET.lha + .readme (dev/misc)"
 ls -l "$OUT"

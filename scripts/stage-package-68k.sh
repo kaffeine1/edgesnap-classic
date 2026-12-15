@@ -142,7 +142,7 @@ Project/About in the preferences shows the EdgeSnap logo. Snapping
 works as in 0.54; edgesnap.library is 2.30, a number that only stays
 above the other systems' library.
 For programmers there is now a classic SDK, in an archive of its own:
-dev/misc/edgesnap-sdk.m68k-amigaos.lha.
+dev/misc/edgesnap-sdk.m68k-amiga.lha.
 
 TO INSTALL: double-click the Install icon. It recognises the system,
 proposes the matching build, and puts everything where it belongs: the

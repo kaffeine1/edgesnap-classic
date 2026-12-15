@@ -59,7 +59,7 @@ If you prefer a one-time contribution, you can [support my work on Ko-fi](https:
 
 `EdgeSnap.guide`, in the package, documents all of it. For programs
 that use `edgesnap.library` there is a classic SDK on Aminet
-(`dev/misc/edgesnap-sdk.m68k-amigaos.lha`): headers, the `.fd` and
+(`dev/misc/edgesnap-sdk.m68k-amiga.lha`): headers, the `.fd` and
 `.sfd`, the autodoc and a small example client.
 
 ## Installing
